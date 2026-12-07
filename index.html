@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VORTEX GAMING | GAMEVERSE</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VORTEX GAMING : explore un immense catalogue de jeux vidéo.">
+  <title>VORTEX GAMING | GAMEVERSE</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
@@ -75,70 +76,87 @@
 
 <main id="catalogue">
 
-<section class="featured" id="featured">
-  <h2>JEUX À LA UNE</h2>
-  <div class="featured-grid">
+  <section class="featured" id="featured">
+    <h2>JEUX À LA UNE</h2>
 
-    <article class="feature-card blood">
-      <div>
-        <span>SHOOTER</span>
-        <h3>BLOOD STRIKE</h3>
-        <p>Découvre le jeu à la une.</p>
-      </div>
-    </article>
+    <div class="featured-grid">
 
-    <article class="feature-card mech">
-      <div>
-        <span>MECHA COMBAT</span>
-        <h3>MECH ARENA</h3>
-        <p>Entre dans l'arène.</p>
-      </div>
-    </article>
+      <article class="feature-card blood">
+        <div>
+          <span>SHOOTER</span>
+          <h3>BLOOD STRIKE</h3>
+          <p>Découvre le jeu à la une.</p>
+        </div>
+      </article>
 
-  </div>
-</section>
+      <article class="feature-card mech">
+        <div>
+          <span>MECHA COMBAT</span>
+          <h3>MECH ARENA</h3>
+          <p>Entre dans l'arène.</p>
+        </div>
+      </article>
 
-<section class="catalogue-section">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">THE COLLECTION</p>
-      <h2>CATALOGUE DES JEUX</h2>
     </div>
-    <span id="game-count">Chargement...</span>
-  </div>
+  </section>
 
-  <input id="search" type="search" placeholder="Rechercher un jeu...">
+  <section class="catalogue-section">
 
-  <div class="filters">
-    <select id="genre">
-      <option value="">Tous les genres</option>
-    </select>
+    <div class="catalogue-toolbar">
+      <div>
+        <p class="eyebrow">VORTEX COLLECTION</p>
+        <h2>EXPLORE TON UNIVERS</h2>
+        <span id="game-count">Chargement du catalogue...</span>
+      </div>
 
-    <select id="sort">
-      <option value="-rating">Mieux notés</option>
-      <option value="-released">Plus récents</option>
-      <option value="name">Nom A-Z</option>
-    </select>
-  </div>
+      <span class="live-status">● CATALOGUE ACTIF</span>
+    </div>
 
-  <div id="games" class="games-grid">
-    <p>Chargement des jeux...</p>
-  </div>
+    <div class="search-area">
+      <input
+        id="search"
+        type="search"
+        placeholder="Rechercher un jeu..."
+        autocomplete="off"
+      >
 
-  <button id="load-more" class="load-button" hidden>
-    Charger plus de jeux
-  </button>
+      <div class="filters">
+        <select id="genre">
+          <option value="">Tous les genres</option>
+        </select>
 
-  <p id="message" class="message"></p>
-</section>
+        <select id="sort">
+          <option value="-rating">Mieux notés</option>
+          <option value="-released">Plus récents</option>
+          <option value="name">Nom A-Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="games" class="games-grid">
+      <p>Chargement des jeux...</p>
+    </div>
+
+    <button id="load-more" class="load-button" hidden>
+      Charger plus de jeux
+    </button>
+
+    <p id="message" class="message"></p>
+
+  </section>
 
 </main>
 
 <footer>
   <a class="logo" href="index.html">VORTEX <span>GAMING</span></a>
-  <p>Catalogue de jeux vidéo. Les droits des jeux appartiennent à leurs éditeurs.</p>
+  <p>
+    Catalogue de jeux vidéo.
+    Les droits des jeux appartiennent à leurs éditeurs.
+  </p>
+  <small>© 2026 VORTEX GAMING — ALL RIGHTS RESERVED</small>
 </footer>
 
 <script src="scripts.js"></script>
+
 </body>
 </html>
