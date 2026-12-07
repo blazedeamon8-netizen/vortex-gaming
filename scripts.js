@@ -1,4 +1,3 @@
-
 const API_URL = "https://vortex-gaming-api.blazedeamon8.workers.dev/";
 
 const gamesContainer = document.getElementById("games");
@@ -10,7 +9,6 @@ const countElement = document.getElementById("game-count");
 const messageElement = document.getElementById("message");
 
 let currentPage = 1;
-let totalGames = 0;
 let isLoading = false;
 let requestNumber = 0;
 let currentSearch = "";
@@ -30,30 +28,34 @@ function escapeHTML(value = "") {
 }
 
 function displayGame(game) {
-  const image = game.background_image || "";
-  const genres = (game.genres || [])
-    .map(genre => genre.name)
-    .filter(Boolean)
-    .join(", ");
-
   const card = document.createElement("article");
   card.className = "game-card";
 
-  card.innerHTML = `
-    <img
-      src="${escapeHTML(image)}"
-      alt="${escapeHTML(game.name)}"
-      loading="lazy"
-      onerror="this.style.display='none'"
-    >
-    <div class="game-info">
-      <h3>${escapeHTML(game.name)}</h3>
-      <p>${escapeHTML(genres || "Genre non renseigné")}</p>
-      <p>Sortie : ${escapeHTML(game.released || "Non renseignée")}</p>
-      <p>Note : ${Number(game.rating || 0).toFixed(1)}/5</p>
-    </div>
-  `;
+  const image = document.createElement("img");
+  image.src = game.background_image || "";
+  image.alt = game.name || "Jeu vidéo";
+  image.loading = "lazy";
+  image.onerror = () => image.style.display = "none";
 
+  const info = document.createElement("div");
+  info.className = "game-info";
+
+  const title = document.createElement("h3");
+  title.textContent = game.name || "Jeu sans nom";
+
+  const genre = document.createElement("p");
+  genre.textContent = (game.genres || [])
+    .map(item => item.name)
+    .join(", ") || "Genre non renseigné";
+
+  const release = document.createElement("p");
+  release.textContent = "Sortie : " + (game.released || "Non renseignée");
+
+  const rating = document.createElement("p");
+  rating.textContent = "Note : " + Number(game.rating || 0).toFixed(1) + "/5";
+
+  info.append(title, genre, release, rating);
+  card.append(image, info);
   gamesContainer.appendChild(card);
 }
 
@@ -67,9 +69,7 @@ function updateGenres(games) {
   });
 
   const selected = genreSelect.value;
-
-  genreSelect.innerHTML =
-    '<option value="">Tous les genres</option>';
+  genreSelect.innerHTML = '<option value="">Tous les genres</option>';
 
   [...knownGenres.entries()]
     .sort((a, b) => a[1].localeCompare(b[1]))
@@ -107,19 +107,18 @@ async function loadGames(reset = false) {
   if (currentGenre) params.set("genres", currentGenre);
 
   try {
-    const response = await fetch(`${API_URL}?${params}`);
+    const response = await fetch(API_URL + "?" + params.toString());
 
     if (!response.ok) {
-      throw new Error("Erreur du serveur : " + response.status);
+      throw new Error("Erreur serveur : " + response.status);
     }
 
     const data = await response.json();
 
     if (thisRequest !== requestNumber) return;
 
-    totalGames = Number(data.count || 0);
-    countElement.textContent =
-      totalGames.toLocaleString("fr-FR") + " jeux référencés";
+    document.getElementById("game-count").textContent =
+      Number(data.count || 0).toLocaleString("fr-FR") + " jeux référencés";
 
     updateGenres(data.results || []);
 
@@ -133,10 +132,11 @@ async function loadGames(reset = false) {
 
     loadMoreButton.hidden = !data.next;
     currentPage++;
+
   } catch (error) {
     if (thisRequest === requestNumber) {
       messageElement.textContent =
-        "Impossible de charger les jeux. Vérifie ta connexion et réessaie.";
+        "Impossible de charger les jeux. Vérifie ta connexion.";
       console.error(error);
     }
   } finally {
