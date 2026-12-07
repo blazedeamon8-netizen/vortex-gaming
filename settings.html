@@ -8,62 +8,164 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
-.settings-page {
-    max-width: 850px;
-    margin: 50px auto;
-    padding: 25px;
+:root {
+    --background: #080914;
+    --panel: #111426;
+    --text: #f5f5ff;
+    --muted: #a4a8bd;
+    --purple: #8b5cf6;
+    --blue: #00d9ff;
 }
 
-.settings-page h1 { color: #00d9ff; }
+body {
+    background: var(--background);
+    color: var(--text);
+    transition: .25s;
+}
+
+body.light {
+    --background: #eef0fa;
+    --panel: #ffffff;
+    --text: #17182b;
+    --muted: #62657b;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 20px;
+}
+
+.menu-toggle {
+    background: transparent;
+    border: 0;
+    color: var(--blue);
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.side-menu {
+    position: fixed;
+    top: 0;
+    left: -280px;
+    width: 260px;
+    height: 100vh;
+    padding: 30px 20px;
+    background: var(--panel);
+    border-right: 1px solid #383858;
+    z-index: 1000;
+    transition: left .3s;
+}
+
+.side-menu.open {
+    left: 0;
+}
+
+.side-menu h2 {
+    color: var(--blue);
+    margin: 20px 0 30px;
+}
+
+.side-menu a {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.side-menu a:hover {
+    background: #30205b;
+    color: white;
+}
+
+.menu-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    z-index: 999;
+}
+
+.menu-overlay.show {
+    display: block;
+}
+
+.settings-page {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.settings-page h1 {
+    color: var(--blue);
+    margin: 15px 0;
+}
 
 .settings-card {
-    background: #111426;
+    background: var(--panel);
     border: 1px solid #30334f;
     border-radius: 14px;
-    padding: 25px;
+    padding: 24px;
     margin: 22px 0;
 }
 
 .settings-card h2 {
-    color: #8b5cf6;
-    margin-bottom: 18px;
+    color: var(--purple);
+    margin-bottom: 15px;
+}
+
+.settings-card p {
+    color: var(--muted);
+    margin-bottom: 15px;
 }
 
 .settings-card input,
 .settings-card select {
-    display: block;
     width: 100%;
     padding: 13px;
-    margin: 12px 0;
+    margin: 10px 0 18px;
     border-radius: 7px;
-    border: 1px solid #30334f;
-    background: #080914;
-    color: white;
+    border: 1px solid #393b59;
+    background: var(--background);
+    color: var(--text);
 }
 
 .settings-card button {
     padding: 12px 20px;
     border: none;
     border-radius: 7px;
-    background: #8b5cf6;
+    background: var(--purple);
     color: white;
     cursor: pointer;
-    margin-top: 10px;
 }
 
 #avatar-preview {
-    width: 100px;
-    height: 100px;
+    width: 105px;
+    height: 105px;
     border-radius: 50%;
     object-fit: cover;
     display: block;
     margin: 15px 0;
-    border: 3px solid #00d9ff;
+    border: 3px solid var(--blue);
 }
 
 #status {
-    color: #00d9ff;
-    margin-top: 12px;
+    color: var(--blue);
+    margin-top: 15px;
+}
+
+.back-button {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
 }
 </style>
 </head>
@@ -71,67 +173,140 @@
 <body>
 
 <header class="topbar">
-<a class="logo" href="index.html">VORTEX <span>GAMING</span></a>
+
+<button id="menu-toggle" class="menu-toggle"
+aria-label="Ouvrir le menu">☰</button>
+
+<a class="logo" href="index.html">
+VORTEX <span>GAMING</span>
+</a>
+
 <span class="tagline">SETTINGS CENTER</span>
+
 </header>
+
+<div id="menu-overlay" class="menu-overlay"></div>
+
+<nav id="side-menu" class="side-menu">
+
+<h2>VORTEX MENU</h2>
+
+<a href="index.html">🏠 Accueil</a>
+<a href="index.html#catalogue">🎮 Catalogue</a>
+<a href="settings.html">⚙️ Settings</a>
+<a href="#profile">👤 Mon profil</a>
+<a href="#appearance">🎨 Apparence</a>
+<a href="#language">🌍 Langue</a>
+<a href="#notifications">🔔 Notifications</a>
+
+</nav>
 
 <main class="settings-page">
 
-<a class="back-button" href="index.html">← Retour à l'accueil</a>
+<a href="index.html" class="back-button">← Retour à l'accueil</a>
 
 <p class="eyebrow">PERSONAL SPACE</p>
 <h1>PARAMÈTRES</h1>
+
 <p>Personnalise ton expérience VORTEX GAMING.</p>
 
-<section class="settings-card">
+<section class="settings-card" id="profile">
+
 <h2>👤 Mon profil</h2>
 
 <img id="avatar-preview"
-src="https://placehold.co/100x100/111426/00d9ff?text=VG"
+src="https://placehold.co/105x105/111426/00d9ff?text=VG"
 alt="Photo de profil">
 
-<label>Photo de profil</label>
+<label for="avatar">Photo de profil</label>
 <input type="file" id="avatar" accept="image/*">
 
-<label>Nom d'utilisateur</label>
+<label for="username">Nom d'utilisateur</label>
 <input type="text" id="username" placeholder="Ton pseudo">
 
-<label>Adresse e-mail</label>
+<label for="email">Adresse e-mail</label>
 <input type="email" id="email" placeholder="Ton adresse e-mail">
 
 <button id="save-profile">Enregistrer le profil</button>
 
 <p id="status"></p>
+
 </section>
 
-<section class="settings-card">
+<section class="settings-card" id="appearance">
+
 <h2>🎨 Apparence</h2>
+<p>Choisis l'apparence de ton interface.</p>
+
 <select id="theme">
 <option value="dark">Mode sombre</option>
 <option value="light">Mode clair</option>
 </select>
+
 </section>
 
-<section class="settings-card">
+<section class="settings-card" id="language">
+
 <h2>🌍 Langue</h2>
-<select id="language">
+<p>Choisis ta langue préférée.</p>
+
+<select id="language-select">
 <option value="fr">Français</option>
 <option value="en">English</option>
 </select>
+
+</section>
+
+<section class="settings-card" id="notifications">
+
+<h2>🔔 Notifications</h2>
+<p>Enregistre ta préférence de notifications.</p>
+
+<button id="notification-toggle">
+Activer les notifications
+</button>
+
 </section>
 
 <section class="settings-card">
-<h2>🔔 Notifications</h2>
-<button id="notifications">Activer les notifications</button>
+
+<h2>🔐 Sécurité</h2>
+<p>La gestion du mot de passe sera disponible après la création du système de comptes.</p>
+
 </section>
 
 </main>
 
 <footer>
-<p>VORTEX GAMING — THE WORLD OF GAMES</p>
+VORTEX GAMING — THE WORLD OF GAMES
 </footer>
 
 <script>
+
+// MENU TROIS BARRES
+
+const menuToggle = document.getElementById("menu-toggle");
+const sideMenu = document.getElementById("side-menu");
+const overlay = document.getElementById("menu-overlay");
+
+function closeMenu() {
+    sideMenu.classList.remove("open");
+    overlay.classList.remove("show");
+}
+
+menuToggle.addEventListener("click", () => {
+    sideMenu.classList.toggle("open");
+    overlay.classList.toggle("show");
+});
+
+overlay.addEventListener("click", closeMenu);
+
+sideMenu.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", closeMenu);
+});
+
+// PROFIL
+
 const username = document.getElementById("username");
 const email = document.getElementById("email");
 const avatar = document.getElementById("avatar");
@@ -142,10 +317,14 @@ username.value = localStorage.getItem("vortex-username") || "";
 email.value = localStorage.getItem("vortex-email") || "";
 
 const savedAvatar = localStorage.getItem("vortex-avatar");
-if (savedAvatar) preview.src = savedAvatar;
+
+if (savedAvatar) {
+    preview.src = savedAvatar;
+}
 
 avatar.addEventListener("change", () => {
     const file = avatar.files[0];
+
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -154,60 +333,90 @@ avatar.addEventListener("change", () => {
     }
 
     if (file.size > 1024 * 1024) {
-        status.textContent = "Image trop grande. Maximum : 1 Mo.";
+        status.textContent = "Image trop grande : maximum 1 Mo.";
         avatar.value = "";
         return;
     }
 
     const reader = new FileReader();
-    reader.onload = () => preview.src = reader.result;
+
+    reader.onload = () => {
+        preview.src = reader.result;
+    };
+
     reader.readAsDataURL(file);
 });
 
-document.getElementById("save-profile").addEventListener("click", () => {
-    localStorage.setItem("vortex-username", username.value.trim());
-    localStorage.setItem("vortex-email", email.value.trim());
-    localStorage.setItem("vortex-avatar", preview.src);
+document.getElementById("save-profile")
+.addEventListener("click", () => {
 
-    status.textContent = "Profil enregistré avec succès !";
+    try {
+        localStorage.setItem("vortex-username", username.value.trim());
+        localStorage.setItem("vortex-email", email.value.trim());
+        localStorage.setItem("vortex-avatar", preview.src);
+
+        status.textContent = "Profil enregistré avec succès !";
+
+    } catch (error) {
+        status.textContent = "Impossible de sauvegarder. Essaie une image plus petite.";
+    }
+
 });
+
+// APPARENCE
 
 const theme = document.getElementById("theme");
 
 function applyTheme(value) {
-    document.body.style.background = value === "light" ? "#f0f2fa" : "#080914";
-    document.body.style.color = value === "light" ? "#111426" : "#f5f5ff";
+    document.body.classList.toggle("light", value === "light");
     localStorage.setItem("vortex-theme", value);
 }
 
 theme.value = localStorage.getItem("vortex-theme") || "dark";
+
 applyTheme(theme.value);
 
-theme.addEventListener("change", () => applyTheme(theme.value));
+theme.addEventListener("change", () => {
+    applyTheme(theme.value);
+});
 
-const language = document.getElementById("language");
+// LANGUE
+
+const language = document.getElementById("language-select");
+
 language.value = localStorage.getItem("vortex-language") || "fr";
 
 language.addEventListener("change", () => {
     localStorage.setItem("vortex-language", language.value);
 });
 
-const notifications = document.getElementById("notifications");
+// NOTIFICATIONS
 
-function updateNotifications() {
-    notifications.textContent =
-        localStorage.getItem("vortex-notifications") === "true"
-        ? "Désactiver les notifications"
-        : "Activer les notifications";
+const notificationButton =
+document.getElementById("notification-toggle");
+
+function updateNotificationButton() {
+    const active =
+    localStorage.getItem("vortex-notifications") === "true";
+
+    notificationButton.textContent = active
+    ? "Désactiver les notifications"
+    : "Activer les notifications";
 }
 
-updateNotifications();
+updateNotificationButton();
 
-notifications.addEventListener("click", () => {
-    const active = localStorage.getItem("vortex-notifications") !== "true";
+notificationButton.addEventListener("click", () => {
+
+    const active =
+    localStorage.getItem("vortex-notifications") !== "true";
+
     localStorage.setItem("vortex-notifications", String(active));
-    updateNotifications();
+
+    updateNotificationButton();
+
 });
+
 </script>
 
 </body>
