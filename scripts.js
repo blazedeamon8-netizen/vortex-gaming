@@ -1,5 +1,29 @@
 const API_URL = "https://vortex-gaming-api.blazedeamon8.workers.dev/";
 
+/* MENU PRINCIPAL */
+
+const menuBtn = document.getElementById("menuBtn");
+const mainMenu = document.getElementById("mainMenu");
+const menuOverlay = document.getElementById("menuOverlay");
+
+function toggleMenu() {
+  mainMenu.classList.toggle("open");
+  menuOverlay.classList.toggle("open");
+}
+
+menuBtn.addEventListener("click", toggleMenu);
+
+menuOverlay.addEventListener("click", toggleMenu);
+
+mainMenu.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    mainMenu.classList.remove("open");
+    menuOverlay.classList.remove("open");
+  });
+});
+
+/* CATALOGUE */
+
 const gamesContainer = document.getElementById("games");
 const searchInput = document.getElementById("search");
 const genreSelect = document.getElementById("genre");
@@ -17,25 +41,30 @@ let currentSort = "-rating";
 
 const knownGenres = new Map();
 
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-
 function displayGame(game) {
   const card = document.createElement("article");
   card.className = "game-card";
 
-  const image = document.createElement("img");
-  image.src = game.background_image || "";
-  image.alt = game.name || "Jeu vidéo";
-  image.loading = "lazy";
-  image.onerror = () => image.style.display = "none";
+  if (game.background_image) {
+    const image = document.createElement("img");
+    image.src = game.background_image;
+    image.alt = game.name || "Jeu vidéo";
+    image.loading = "lazy";
+
+    image.onerror = () => {
+      const placeholder = document.createElement("div");
+      placeholder.className = "game-placeholder";
+      placeholder.textContent = "🎮";
+      image.replaceWith(placeholder);
+    };
+
+    card.appendChild(image);
+  } else {
+    const placeholder = document.createElement("div");
+    placeholder.className = "game-placeholder";
+    placeholder.textContent = "🎮";
+    card.appendChild(placeholder);
+  }
 
   const info = document.createElement("div");
   info.className = "game-info";
@@ -55,7 +84,8 @@ function displayGame(game) {
   rating.textContent = "Note : " + Number(game.rating || 0).toFixed(1) + "/5";
 
   info.append(title, genre, release, rating);
-  card.append(image, info);
+  card.appendChild(info);
+
   gamesContainer.appendChild(card);
 }
 
@@ -69,6 +99,7 @@ function updateGenres(games) {
   });
 
   const selected = genreSelect.value;
+
   genreSelect.innerHTML = '<option value="">Tous les genres</option>';
 
   [...knownGenres.entries()]
@@ -93,6 +124,7 @@ async function loadGames(reset = false) {
   }
 
   const thisRequest = requestNumber;
+
   isLoading = true;
   loadMoreButton.hidden = true;
   messageElement.textContent = "Chargement des jeux...";
@@ -117,8 +149,9 @@ async function loadGames(reset = false) {
 
     if (thisRequest !== requestNumber) return;
 
-    document.getElementById("game-count").textContent =
-      Number(data.count || 0).toLocaleString("fr-FR") + " jeux référencés";
+    countElement.textContent =
+      Number(data.count || 0).toLocaleString("fr-FR") +
+      " jeux référencés";
 
     updateGenres(data.results || []);
 
@@ -144,6 +177,8 @@ async function loadGames(reset = false) {
   }
 }
 
+/* RECHERCHE */
+
 let searchTimer;
 
 searchInput.addEventListener("input", () => {
@@ -155,6 +190,8 @@ searchInput.addEventListener("input", () => {
   }, 500);
 });
 
+/* FILTRES */
+
 genreSelect.addEventListener("change", () => {
   currentGenre = genreSelect.value;
   loadGames(true);
@@ -165,8 +202,12 @@ sortSelect.addEventListener("change", () => {
   loadGames(true);
 });
 
+/* CHARGER PLUS */
+
 loadMoreButton.addEventListener("click", () => {
   loadGames(false);
 });
+
+/* DÉMARRAGE */
 
 loadGames(true);
