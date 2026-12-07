@@ -1,19 +1,85 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="VORTEX GAMING : découvrez des jeux PC et mobile gratuits et payants.">
-<title>VORTEX GAMING — Boutique de jeux</title><link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VORTEX GAMING : découvrez des milliers de jeux PC, console et mobile.">
+  <title>VORTEX GAMING | 10K GAMES</title>
+  <link rel="stylesheet" href="Style.css">
 </head>
 <body>
-<header><a class="brand" href="#">VORTEX <span>GAMING</span></a><nav><a href="#catalogue">Catalogue</a><a href="#infos">À propos</a></nav><button id="cartBtn">Panier <b id="count">0</b></button></header>
-<section class="hero"><p class="eyebrow">LA BOUTIQUE DES JOUEURS</p><h1>ENTRE DANS<br><span>LA ZONE VORTEX.</span></h1><p>Découvre des jeux PC et mobile, gratuits ou payants.</p><a class="cta" href="#catalogue">Explorer les jeux</a></section>
-<main id="catalogue"><div class="heading"><div><p class="eyebrow">SÉLECTION VORTEX</p><h2>Le catalogue</h2></div><input id="search" placeholder="Rechercher un jeu…"></div>
-<div class="filters"><button class="active" data-filter="all">Tous</button><button data-filter="free">Gratuits</button><button data-filter="paid">Payants</button></div>
-<div id="games" class="games"></div>
-</main>
-<section id="infos" class="about"><h2>VORTEX GAMING</h2><p>Une vitrine gaming pour découvrir des titres et retrouver leurs pages officielles.</p><p class="notice">Les tarifs affichés dans cette maquette sont fictifs. Aucun paiement ni téléchargement payant n'est activé.</p></section>
-<footer>© 2026 VORTEX GAMING — Site en démonstration</footer>
-<dialog id="details"><button class="close" id="closeDetails">✕</button><div id="detailContent"></div></dialog>
-<dialog id="cart"><button class="close" id="closeCart">✕</button><h2>Ton panier</h2><div id="cartItems">Ton panier est vide.</div><p id="total"></p><p class="notice">La commande et le paiement ne sont pas encore activés.</p></dialog>
-<script src="script.js"></script></body></html>
+  <header class="topbar">
+    <a class="logo" href="#">VORTEX <span>GAMING</span></a>
+    <span class="tagline">THE WORLD OF GAMES</span>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">WELCOME TO THE NEXT LEVEL</p>
+    <h1>EXPLORE THE <span>GAMEVERSE</span></h1>
+    <p>Découvre des milliers de jeux réunis au même endroit.</p>
+    <a class="hero-button" href="#catalogue">Explorer les jeux</a>
+  </section>
+
+  <main id="catalogue">
+    <section class="featured">
+      <h2>JEUX À LA UNE</h2>
+      <div class="featured-grid">
+        <article class="feature-card blood">
+          <div>
+            <span>SHOOTER</span>
+            <h3>BLOOD STRIKE</h3>
+            <p>Découvre le jeu à la une.</p>
+          </div>
+        </article>
+        <article class="feature-card mech">
+          <div>
+            <span>MECHA COMBAT</span>
+            <h3>MECH ARENA</h3>
+            <p>Entre dans l'arène.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="catalogue-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">THE COLLECTION</p>
+          <h2>CATALOGUE DES JEUX</h2>
+        </div>
+        <span id="game-count">Chargement...</span>
+      </div>
+
+      <input id="search" type="search" placeholder="Rechercher un jeu...">
+
+      <div class="filters">
+        <select id="genre">
+          <option value="">Tous les genres</option>
+        </select>
+        <select id="sort">
+          <option value="-rating">Mieux notés</option>
+          <option value="-released">Plus récents</option>
+          <option value="name">Nom A-Z</option>
+        </select>
+      </div>
+
+      <div id="games" class="games-grid">
+        <p>Chargement des jeux...</p>
+      </div>
+
+      <button id="load-more" class="load-button" hidden>
+        Charger plus de jeux
+      </button>
+      <p id="message" class="message"></p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="logo" href="#">VORTEX <span>GAMING</span></a>
+    <p>Catalogue de jeux vidéo — Les droits des jeux appartiennent à leurs éditeurs.</p>
+  </footer>
+
+  <script src="Scripts.js"></script>
+</body>
+</html>
