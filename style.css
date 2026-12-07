@@ -11,6 +11,7 @@
   --blue: #00d9ff;
   --text: #f5f5ff;
   --muted: #a4a8bd;
+  --border: #292b48;
 }
 
 html {
@@ -23,13 +24,20 @@ body {
   font-family: Arial, sans-serif;
 }
 
+/* HEADER */
+
 .topbar {
-  padding: 20px 7%;
+  min-height: 70px;
+  padding: 12px 5%;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 20px;
   background: #0c0e1c;
-  border-bottom: 1px solid #292b48;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .logo {
@@ -37,17 +45,91 @@ body {
   font-size: 23px;
   font-weight: 900;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .logo span {
   color: var(--blue);
 }
 
-.tagline, .eyebrow {
+.tagline,
+.eyebrow {
   color: var(--blue);
-  letter-spacing: 3px;
+  letter-spacing: 2px;
   font-weight: bold;
 }
+
+.menu-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 30px;
+  cursor: pointer;
+  padding: 5px 10px;
+}
+
+.settings-link {
+  color: white;
+  text-decoration: none;
+  padding: 10px 15px;
+  border: 1px solid var(--purple);
+  border-radius: 8px;
+}
+
+/* MENU */
+
+.main-menu {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  width: 270px;
+  height: calc(100vh - 70px);
+  background: #111426;
+  z-index: 200;
+  padding: 25px 15px;
+  transform: translateX(-100%);
+  transition: transform .3s ease;
+  border-right: 1px solid var(--border);
+}
+
+.main-menu.open {
+  transform: translateX(0);
+}
+
+.menu-title {
+  color: var(--blue);
+  font-weight: bold;
+  padding: 12px;
+  margin-bottom: 15px;
+  letter-spacing: 2px;
+}
+
+.main-menu a {
+  display: block;
+  padding: 15px;
+  margin: 5px 0;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.main-menu a:hover {
+  background: var(--purple);
+}
+
+.menu-overlay {
+  display: none;
+  position: fixed;
+  inset: 70px 0 0;
+  background: rgba(0,0,0,.65);
+  z-index: 150;
+}
+
+.menu-overlay.open {
+  display: block;
+}
+
+/* HERO */
 
 .hero {
   padding: 100px 20px;
@@ -70,7 +152,8 @@ body {
   font-size: 19px;
 }
 
-.hero-button, .load-button {
+.hero-button,
+.load-button {
   display: inline-block;
   padding: 14px 25px;
   background: linear-gradient(90deg, var(--purple), #2563eb);
@@ -82,6 +165,8 @@ body {
   cursor: pointer;
 }
 
+/* MAIN */
+
 main {
   width: 90%;
   max-width: 1200px;
@@ -91,6 +176,8 @@ main {
 h2 {
   margin-bottom: 22px;
 }
+
+/* FEATURED */
 
 .featured {
   margin-bottom: 65px;
@@ -103,7 +190,7 @@ h2 {
 }
 
 .feature-card {
-  min-height: 200px;
+  min-height: 220px;
   padding: 25px;
   display: flex;
   align-items: end;
@@ -122,20 +209,25 @@ h2 {
 
 .feature-card h3 {
   margin: 12px 0;
+  font-size: 25px;
 }
+
+/* CATALOGUE */
 
 .section-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 25px;
+  gap: 15px;
 }
 
 #game-count {
   color: var(--blue);
 }
 
-#search, .filters select {
+#search,
+.filters select {
   background: var(--panel);
   color: white;
   border: 1px solid #30334f;
@@ -159,6 +251,8 @@ h2 {
   flex: 1;
 }
 
+/* GAME CARDS */
+
 .games-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -170,12 +264,27 @@ h2 {
   background: var(--panel);
   border: 1px solid #252944;
   border-radius: 12px;
+  transition: transform .2s;
+}
+
+.game-card:hover {
+  transform: translateY(-5px);
 }
 
 .game-card img {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
+  display: block;
+}
+
+.game-placeholder {
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #30205b, #06384a);
+  color: white;
+  font-size: 35px;
 }
 
 .game-info {
@@ -207,6 +316,8 @@ h2 {
   margin: 20px;
 }
 
+/* FOOTER */
+
 footer {
   padding: 35px;
   text-align: center;
@@ -215,8 +326,15 @@ footer {
 }
 
 footer p {
-  margin-top: 15px;
+  margin: 15px 0;
 }
+
+footer a:not(.logo) {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 850px) {
   .games-grid {
@@ -235,5 +353,19 @@ footer p {
 
   .tagline {
     display: none;
+  }
+
+  .topbar {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .logo {
+    font-size: 18px;
+  }
+
+  .settings-link {
+    font-size: 12px;
+    padding: 8px;
   }
 }
