@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings | VORTEX GAMING</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.settings-page {
+    max-width: 850px;
+    margin: 50px auto;
+    padding: 25px;
+}
+.settings-page h1 {
+    color: #00d9ff;
+    margin-bottom: 10px;
+}
+.settings-intro {
+    color: #a4a8bd;
+    margin-bottom: 30px;
+}
+.setting-card {
+    background: #111426;
+    border: 1px solid #30334f;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+.setting-card h2 {
+    margin-bottom: 12px;
+    color: #8b5cf6;
+}
+.setting-card p {
+    color: #a4a8bd;
+    margin-bottom: 15px;
+}
+.setting-card button, .setting-card select {
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 7px;
+    background: #8b5cf6;
+    color: white;
+    cursor: pointer;
+}
+.setting-card select {
+    background: #252944;
+}
+.back-button {
+    display: inline-block;
+    color: #00d9ff;
+    text-decoration: none;
+    margin-bottom: 25px;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+<a class="logo" href="index.html">VORTEX <span>GAMING</span></a>
+<span class="tagline">SETTINGS CENTER</span>
+</header>
+
+<main class="settings-page">
+<a class="back-button" href="index.html">← Retour à l'accueil</a>
+
+<p class="eyebrow">PERSONAL SPACE</p>
+<h1>PARAMÈTRES</h1>
+<p class="settings-intro">Personnalise ton expérience VORTEX GAMING.</p>
+
+<section class="setting-card">
+<h2>👤 Profil utilisateur</h2>
+<p>Gère les informations de ton profil.</p>
+<button type="button" onclick="alert('La gestion du profil sera bientôt disponible.')">Gérer mon profil</button>
+</section>
+
+<section class="setting-card">
+<h2>🔐 Sécurité</h2>
+<p>Les fonctions de sécurité du compte seront disponibles après la mise en place du système de connexion.</p>
+<button type="button" onclick="alert('La sécurité du compte sera bientôt disponible.')">Sécurité du compte</button>
+</section>
+
+<section class="setting-card">
+<h2>🎨 Apparence</h2>
+<p>Choisis le thème de ton interface.</p>
+<select id="theme">
+<option value="dark">Mode sombre</option>
+<option value="light">Mode clair</option>
+</select>
+</section>
+
+<section class="setting-card">
+<h2>🌍 Langue</h2>
+<p>Choisis la langue de l'interface.</p>
+<select id="language">
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+</section>
+
+<section class="setting-card">
+<h2>🔔 Notifications</h2>
+<p>Active ou désactive les notifications du site.</p>
+<button type="button" id="notifications">Activer les notifications</button>
+</section>
+
+</main>
+
+<footer>
+<a class="logo" href="index.html">VORTEX <span>GAMING</span></a>
+<p>VORTEX GAMING — The World of Games</p>
+</footer>
+
+<script>
+const theme = document.getElementById("theme");
+theme.addEventListener("change", () => {
+    document.body.style.background =
+        theme.value === "light" ? "#f0f2fa" : "#080914";
+    document.body.style.color =
+        theme.value === "light" ? "#111426" : "#f5f5ff";
+    localStorage.setItem("vortex-theme", theme.value);
+});
+
+const savedTheme = localStorage.getItem("vortex-theme");
+if (savedTheme) {
+    theme.value = savedTheme;
+    theme.dispatchEvent(new Event("change"));
+}
+
+const notifications = document.getElementById("notifications");
+notifications.addEventListener("click", () => {
+    const active = notifications.dataset.active !== "true";
+    notifications.dataset.active = String(active);
+    notifications.textContent = active
+        ? "Désactiver les notifications"
+        : "Activer les notifications";
+    localStorage.setItem("vortex-notifications", String(active));
+});
+
+if (localStorage.getItem("vortex-notifications") === "true") {
+    notifications.dataset.active = "true";
+    notifications.textContent = "Désactiver les notifications";
+}
+</script>
+
+</body>
+</html>
