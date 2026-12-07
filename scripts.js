@@ -1,287 +1,327 @@
-// ==========================================
-// VORTEX GAMING - SYSTEME PRINCIPAL
-// Catalogue RAWG + Menu PRO
-// ==========================================
+/* =====================================
+   VORTEX GAMING - MAIN SYSTEM
+===================================== */
 
 const API_URL = "https://vortex-gaming-api.blazedeamon8.workers.dev/";
 
-// ==========================================
-// 1. MENU PRINCIPAL
-// ==========================================
+/* ELEMENTS */
 
 const menuBtn = document.getElementById("vortexMenuBtn");
 const menu = document.getElementById("vortexMenu");
 const overlay = document.getElementById("vortexOverlay");
 const closeBtn = document.getElementById("vortexClose");
 
-function openMenu() {
-    if (!menu || !overlay) return;
-
-    menu.classList.add("active");
-    overlay.classList.add("active");
-    document.body.classList.add("menu-open");
-
-    if (menuBtn) {
-        menuBtn.setAttribute("aria-expanded", "true");
-    }
-}
-
-function closeMenu() {
-    if (!menu || !overlay) return;
-
-    menu.classList.remove("active");
-    overlay.classList.remove("active");
-    document.body.classList.remove("menu-open");
-
-    if (menuBtn) {
-        menuBtn.setAttribute("aria-expanded", "false");
-    }
-}
-
-if (menuBtn) menuBtn.addEventListener("click", openMenu);
-if (closeBtn) closeBtn.addEventListener("click", closeMenu);
-if (overlay) overlay.addEventListener("click", closeMenu);
-
-if (menu) {
-    menu.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", closeMenu);
-    });
-}
-
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeMenu();
-});
-
-// ==========================================
-// 2. ELEMENTS DU CATALOGUE
-// ==========================================
-
 const gamesContainer = document.getElementById("games");
 const searchInput = document.getElementById("search");
 const genreSelect = document.getElementById("genre");
 const sortSelect = document.getElementById("sort");
 const loadMoreBtn = document.getElementById("load-more");
-const gameCount = document.getElementById("game-count");
-const message = document.getElementById("message");
+const countElement = document.getElementById("game-count");
+const messageElement = document.getElementById("message");
+
+/* STORAGE */
+
+const getStorage = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || [];
+  } catch {
+    return [];
+  }
+};
+
+let favorites = getStorage("vortex_favorites");
+let history = getStorage("vortex_history");
+
+/* MENU */
+
+function openMenu() {
+  if (!menu || !overlay) return;
+
+  menu.classList.add("active");
+  overlay.classList.add("active");
+  document.body.classList.add("menu-open");
+
+  menuBtn?.setAttribute("aria-expanded", "true");
+}
+
+function closeMenu() {
+  menu?.classList.remove("active");
+  overlay?.classList.remove("active");
+  document.body.classList.remove("menu-open");
+
+  menuBtn?.setAttribute("aria-expanded", "false");
+}
+
+menuBtn?.addEventListener("click", openMenu);
+closeBtn?.addEventListener("click", closeMenu);
+overlay?.addEventListener("click", closeMenu);
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeMenu();
+});
+
+menu?.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", closeMenu);
+});
+
+/* CATALOGUE */
 
 let currentPage = 1;
 let currentSearch = "";
 let currentGenre = "";
-let currentOrdering = "-rating";
-let totalGames = 0;
-let hasMore = false;
+let currentSort = "-rating";
 let loading = false;
-let searchTimer;
+let totalGames = 0;
 
-// ==========================================
-// 3. CHARGEMENT DES JEUX
-// ==========================================
+const PAGE_SIZE = 20;
 
-async function loadGames(reset = true) {
+async function fetchGames(reset = false) {
+  if (loading) return;
 
-    if (loading) return;
+  loading = true;
 
-    if (!gamesContainer) return;
+  if (reset) {
+    currentPage = 1;
+    gamesContainer.innerHTML = "<p>Chargement des jeux...</p>";
+  }
 
-    loading = true;
+  messageElement.textContent = "";
+  loadMoreBtn.hidden = true;
+
+  try {
+    const params = new URLSearchParams({
+      page: currentPage,
+      page_size: PAGE_SIZE,
+      ordering: currentSort
+    });
+
+    if (currentSearch) params.set("search", currentSearch);
+    if (currentGenre) params.set("genres", currentGenre);
+
+    const response = await fetch(API_URL + "?" + params.toString());
+
+    if (!response.ok) {
+      throw new Error("Erreur serveur : " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data.results) {
+      throw new Error("Réponse API invalide");
+    }
+
+    totalGames = data.count || 0;
 
     if (reset) {
-        currentPage = 1;
-        gamesContainer.innerHTML = "<p>Chargement des jeux...</p>";
-        if (loadMoreBtn) loadMoreBtn.hidden = true;
+      gamesContainer.innerHTML = "";
     }
 
-    if (message) message.textContent = "";
-
-    const params = new URLSearchParams({
-        page: currentPage,
-        page_size: 20,
-        ordering: currentOrdering
-    });
-
-    if (currentSearch.trim()) {
-        params.set("search", currentSearch.trim());
+    if (data.results.length === 0 && reset) {
+      gamesContainer.innerHTML = "<p>Aucun jeu trouvé.</p>";
     }
 
-    if (currentGenre) {
-        params.set("genres", currentGenre);
+    data.results.forEach(game => {
+      gamesContainer.appendChild(createGameCard(game));
+    });
+
+    countElement.textContent =
+      totalGames.toLocaleString("fr-FR") + " jeux dans la base";
+
+    loadMoreBtn.hidden =
+      !data.next || data.results.length === 0;
+
+    currentPage++;
+
+  } catch (error) {
+    console.error(error);
+
+    messageElement.textContent =
+      "Impossible de charger les jeux. Vérifie ta connexion.";
+
+    if (reset) {
+      gamesContainer.innerHTML =
+        "<p>Le catalogue est momentanément indisponible.</p>";
     }
 
-    try {
-        const response = await fetch(API_URL + "?" + params.toString());
+  } finally {
+    loading = false;
+  }
+}
 
-        if (!response.ok) {
-            throw new Error("Erreur API : " + response.status);
-        }
+/* GAME CARD */
 
-        const data = await response.json();
+function createGameCard(game) {
+  const card = document.createElement("article");
+  card.className = "game-card";
 
-        if (!Array.isArray(data.results)) {
-            throw new Error("Réponse API invalide");
-        }
+  const image = document.createElement("img");
+  image.src = game.background_image || "";
+  image.alt = game.name;
+  image.loading = "lazy";
 
-        totalGames = data.count || 0;
-        hasMore = Boolean(data.next);
+  image.onerror = () => {
+    image.style.display = "none";
+  };
 
-        if (reset) {
-            gamesContainer.innerHTML = "";
-        }
+  const title = document.createElement("h3");
+  title.textContent = game.name;
 
-        if (data.results.length === 0 && reset) {
-            gamesContainer.innerHTML =
-                "<p>Aucun jeu trouvé. Essaie une autre recherche.</p>";
-        }
+  const details = document.createElement("p");
+  details.textContent =
+    "⭐ " + (game.rating || "N/A") +
+    " | " + (game.released || "Date inconnue");
 
-        data.results.forEach(game => {
-            displayGame(game);
-            addGenreOption(game);
-        });
+  const favoriteBtn = document.createElement("button");
+  favoriteBtn.type = "button";
+  favoriteBtn.className = "favorite-button";
 
-        if (gameCount) {
-            gameCount.textContent =
-                totalGames.toLocaleString("fr-FR") + " jeux disponibles";
-        }
+  function updateFavoriteButton() {
+    const isFavorite = favorites.some(item => item.id === game.id);
 
-        if (loadMoreBtn) {
-            loadMoreBtn.hidden = !hasMore;
-        }
+    favoriteBtn.textContent = isFavorite ? "♥ Favori" : "♡ Favoris";
+    favoriteBtn.setAttribute("aria-pressed", String(isFavorite));
+  }
 
-    } catch (error) {
+  favoriteBtn.addEventListener("click", event => {
+    event.stopPropagation();
 
-        console.error("VORTEX GAMING :", error);
+    const exists = favorites.some(item => item.id === game.id);
 
-        if (reset) {
-            gamesContainer.innerHTML =
-                "<p>Impossible de charger les jeux. Vérifie la connexion et réessaie.</p>";
-        }
-
-        if (message) {
-            message.textContent = "Erreur de connexion au catalogue.";
-        }
-
-    } finally {
-        loading = false;
+    if (exists) {
+      favorites = favorites.filter(item => item.id !== game.id);
+    } else {
+      favorites.unshift({
+        id: game.id,
+        name: game.name,
+        image: game.background_image
+      });
     }
+
+    localStorage.setItem("vortex_favorites", JSON.stringify(favorites));
+    updateFavoriteButton();
+  });
+
+  const detailsBtn = document.createElement("button");
+  detailsBtn.type = "button";
+  detailsBtn.className = "details-button";
+  detailsBtn.textContent = "Voir le jeu";
+
+  detailsBtn.addEventListener("click", () => {
+    addToHistory(game);
+
+    alert(
+      game.name +
+      "\n\nNote : " + (game.rating || "Non disponible") +
+      "\nSortie : " + (game.released || "Inconnue") +
+      "\n\nLes informations et disponibilités doivent être vérifiées auprès de l'éditeur."
+    );
+  });
+
+  updateFavoriteButton();
+
+  card.append(image, title, details, favoriteBtn, detailsBtn);
+
+  return card;
 }
 
-// ==========================================
-// 4. AFFICHAGE DES CARTES
-// ==========================================
+/* FAVORITES */
 
-function displayGame(game) {
+function addToHistory(game) {
+  history = history.filter(item => item.id !== game.id);
 
-    const card = document.createElement("article");
-    card.className = "game-card";
+  history.unshift({
+    id: game.id,
+    name: game.name,
+    image: game.background_image,
+    date: new Date().toLocaleDateString("fr-FR")
+  });
 
-    const image = document.createElement("img");
-    image.src = game.background_image || "";
-    image.alt = game.name || "Jeu vidéo";
-    image.loading = "lazy";
+  history = history.slice(0, 100);
 
-    image.onerror = function () {
-        this.style.display = "none";
-    };
-
-    const content = document.createElement("div");
-    content.className = "game-info";
-
-    const title = document.createElement("h3");
-    title.textContent = game.name || "Jeu sans nom";
-
-    const rating = document.createElement("p");
-    rating.textContent = "★ " + (game.rating || "Non noté");
-
-    const release = document.createElement("p");
-    release.textContent = "Sortie : " + (game.released || "Inconnue");
-
-    const platforms = document.createElement("p");
-    platforms.textContent = "Plateformes : " +
-        (game.platforms || [])
-        .map(item => item.platform.name)
-        .slice(0, 3)
-        .join(", ");
-
-    content.append(title, rating, release, platforms);
-    card.append(image, content);
-
-    gamesContainer.appendChild(card);
+  localStorage.setItem("vortex_history", JSON.stringify(history));
 }
 
-// ==========================================
-// 5. FILTRES PAR GENRE
-// ==========================================
+/* GENRES */
 
-function addGenreOption(game) {
+async function loadGenres() {
+  try {
+    const response = await fetch(API_URL + "genres");
 
-    if (!genreSelect || !game.genres) return;
+    if (!response.ok) return;
 
-    game.genres.forEach(genre => {
+    const data = await response.json();
 
-        const exists = [...genreSelect.options].some(
-            option => option.value === genre.slug
-        );
+    (data.results || []).forEach(genre => {
+      const option = document.createElement("option");
 
-        if (!exists) {
-            const option = document.createElement("option");
-            option.value = genre.slug;
-            option.textContent = genre.name;
-            genreSelect.appendChild(option);
-        }
+      option.value = genre.slug;
+      option.textContent = genre.name;
+
+      genreSelect.appendChild(option);
     });
+
+  } catch (error) {
+    console.error("Genres indisponibles", error);
+  }
 }
 
-if (genreSelect) {
-    genreSelect.addEventListener("change", () => {
-        currentGenre = genreSelect.value;
-        loadGames(true);
-    });
-}
+/* SEARCH */
 
-// ==========================================
-// 6. RECHERCHE
-// ==========================================
+let searchTimer;
 
-if (searchInput) {
-    searchInput.addEventListener("input", () => {
+searchInput?.addEventListener("input", () => {
+  clearTimeout(searchTimer);
 
-        clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    currentSearch = searchInput.value.trim();
+    fetchGames(true);
+  }, 450);
+});
 
-        searchTimer = setTimeout(() => {
-            currentSearch = searchInput.value;
-            loadGames(true);
-        }, 500);
+/* FILTERS */
 
-    });
-}
+genreSelect?.addEventListener("change", () => {
+  currentGenre = genreSelect.value;
+  fetchGames(true);
+});
 
-// ==========================================
-// 7. TRI DES JEUX
-// ==========================================
+sortSelect?.addEventListener("change", () => {
+  currentSort = sortSelect.value;
+  fetchGames(true);
+});
 
-if (sortSelect) {
-    sortSelect.addEventListener("change", () => {
-        currentOrdering = sortSelect.value;
-        loadGames(true);
-    });
-}
+loadMoreBtn?.addEventListener("click", () => {
+  fetchGames(false);
+});
 
-// ==========================================
-// 8. CHARGER PLUS
-// ==========================================
+/* MENU CATEGORIES */
 
-if (loadMoreBtn) {
-    loadMoreBtn.addEventListener("click", () => {
+const categoryLinks = menu?.querySelectorAll('a[href="#catalogue"]');
 
-        if (!hasMore || loading) return;
+categoryLinks?.forEach(link => {
+  link.addEventListener("click", () => {
+    const text = link.textContent.toLowerCase();
 
-        currentPage++;
-        loadGames(false);
+    searchInput.value = "";
+    currentSearch = "";
+    currentGenre = "";
+    genreSelect.value = "";
 
-    });
-}
+    if (text.includes("populaires")) {
+      currentSort = "-rating";
+    } else if (text.includes("nouveautés")) {
+      currentSort = "-released";
+    } else {
+      currentSort = "-rating";
+    }
 
-// ==========================================
-// 9. DEMARRAGE
-// ==========================================
+    sortSelect.value = currentSort;
 
-loadGames(true);
+    fetchGames(true);
+  });
+});
+
+/* START */
+
+loadGenres();
+fetchGames(true);
