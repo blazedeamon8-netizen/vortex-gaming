@@ -1,4 +1,3 @@
-```yaml
 name: Deploy VORTEX GAMING
 
 on:
@@ -12,38 +11,13 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     runs-on: ubuntu-latest
-
     steps:
-      - name: Recuperer les fichiers
-        uses: actions/checkout@v4
-
-      - name: Configurer GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Preparer le site VORTEX GAMING
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: .
-
-      - name: Publier VORTEX GAMING
-        id: deployment
-        uses: actions/deploy-pages@v4
-
-### Ensuite
-1. Clique sur **Commit changes**.
-2. Confirme l'enregistrement.
-3. Ouvre l'onglet **Actions**.
-4. Attends que le déploiement affiche une coche verte.
-
-Dis-moi quand c'est enregistré.
+      - uses: actions/deploy-pages@v4
