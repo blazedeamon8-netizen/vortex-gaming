@@ -1,370 +1,453 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Settings | VORTEX GAMING</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PLAYER SPACE | VORTEX GAMING</title>
+  <link rel="stylesheet" href="style.css">
 
-<style>
-:root {
-  --bg:#090b18;
-  --card:#15182c;
-  --text:#ffffff;
-  --muted:#a6abc4;
-  --accent:#8b5cf6;
-  --border:#292d49;
-}
-.light {
-  --bg:#eef0fa;
-  --card:#ffffff;
-  --text:#17172b;
-  --muted:#62677f;
-  --border:#d9dcef;
-}
-*{box-sizing:border-box}
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  transition:.3s;
-}
-header {
-  height:70px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 22px;
-  background:var(--card);
-  border-bottom:1px solid var(--border);
-}
-.logo {
-  color:white;
-  font-size:21px;
-  font-weight:bold;
-  text-decoration:none;
-}
-.logo span{color:var(--accent)}
-button,select,input {
-  font:inherit;
-}
-button {
-  cursor:pointer;
-  border:0;
-  border-radius:9px;
-  padding:11px 15px;
-  background:var(--accent);
-  color:white;
-}
-.menu-btn {
-  font-size:25px;
-  background:transparent;
-  padding:5px 10px;
-}
-.layout {
-  display:flex;
-  min-height:calc(100vh - 70px);
-}
-.sidebar {
-  width:245px;
-  background:var(--card);
-  border-right:1px solid var(--border);
-  padding:25px 15px;
-  transition:.3s;
-}
-.sidebar a {
-  display:block;
-  color:var(--muted);
-  text-decoration:none;
-  padding:14px;
-  margin:5px 0;
-  border-radius:9px;
-}
-.sidebar a:hover,.sidebar a.active {
-  background:var(--accent);
-  color:white;
-}
-.sidebar.closed{display:none}
-main {
-  flex:1;
-  max-width:900px;
-  padding:35px 25px;
-  margin:auto;
-  width:100%;
-}
-h1{margin-top:0}
-.subtitle{color:var(--muted)}
-.card {
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:22px;
-  margin:20px 0;
-}
-.card h2{margin-top:0;font-size:19px}
-.row {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  padding:15px 0;
-  border-top:1px solid var(--border);
-}
-.row:first-of-type{border-top:0}
-.description{color:var(--muted);font-size:13px;margin-top:5px}
-input,select {
-  background:var(--bg);
-  color:var(--text);
-  border:1px solid var(--border);
-  padding:11px;
-  border-radius:8px;
-  width:100%;
-  max-width:300px;
-}
-.profile {
-  display:flex;
-  align-items:center;
-  gap:15px;
-  margin-bottom:20px;
-}
-.avatar {
-  width:65px;
-  height:65px;
-  border-radius:50%;
-  object-fit:cover;
-  background:var(--accent);
-}
-.danger{background:#dc3545}
-footer {
-  text-align:center;
-  color:var(--muted);
-  padding:25px;
-}
-@media(max-width:650px) {
-  .sidebar {
-    position:absolute;
-    z-index:5;
-    height:calc(100vh - 70px);
-  }
-  main{padding:25px 15px}
-  .row{align-items:flex-start;flex-direction:column}
-  input,select{max-width:100%}
-}
-</style>
+  <style>
+    .dashboard {
+      width: 92%;
+      max-width: 1200px;
+      margin: 45px auto;
+    }
+
+    .dashboard-header {
+      padding: 30px;
+      border: 1px solid #49316d;
+      border-radius: 16px;
+      background: linear-gradient(120deg, #24133f, #101c32);
+      margin-bottom: 25px;
+    }
+
+    .dashboard-header h1 {
+      font-size: clamp(25px, 5vw, 42px);
+      margin: 12px 0;
+    }
+
+    .dashboard-header p {
+      color: #aaaac0;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card, .panel {
+      background: #11111f;
+      border: 1px solid #30234b;
+      border-radius: 13px;
+      padding: 22px;
+    }
+
+    .stat-card span {
+      color: #00c8ff;
+      font-size: 12px;
+    }
+
+    .stat-card h2 {
+      font-size: 30px;
+      margin-top: 12px;
+    }
+
+    .panel {
+      margin-bottom: 22px;
+    }
+
+    .panel h2 {
+      margin-bottom: 18px;
+      font-size: 19px;
+    }
+
+    .profile-form {
+      display: grid;
+      gap: 12px;
+      max-width: 500px;
+    }
+
+    .profile-form input {
+      padding: 13px;
+      border-radius: 8px;
+      border: 1px solid #393052;
+      background: #080812;
+      color: white;
+      outline: none;
+    }
+
+    .vortex-button {
+      padding: 12px 18px;
+      background: linear-gradient(100deg, #8b35ff, #3159db);
+      border: 0;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .vortex-button:hover {
+      box-shadow: 0 0 15px #8b35ff;
+    }
+
+    .personal-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .personal-item {
+      background: #19192a;
+      border: 1px solid #30234b;
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .personal-item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 7px;
+    }
+
+    .personal-item h3 {
+      font-size: 13px;
+      margin: 10px 0;
+    }
+
+    .empty-state {
+      color: #9999b5;
+      font-size: 13px;
+    }
+
+    .settings-options {
+      display: grid;
+      gap: 15px;
+      color: #ccc;
+    }
+
+    .settings-options label {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #00c8ff;
+    }
+
+    @media(max-width: 750px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .personal-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width: 420px) {
+      .personal-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<header>
-  <button class="menu-btn" id="menuBtn">☰</button>
+<header class="topbar">
   <a class="logo" href="index.html">VORTEX <span>GAMING</span></a>
-  <a href="index.html" style="color:var(--text);text-decoration:none">Accueil</a>
+  <span class="tagline">PLAYER SPACE</span>
 </header>
 
-<div class="layout">
+<main class="dashboard">
 
-<nav class="sidebar" id="sidebar">
-  <a href="index.html">⌂ Accueil</a>
-  <a href="index.html#catalogue">🎮 Catalogue</a>
-  <a href="settings.html" class="active">⚙ Paramètres</a>
-  <a href="#profil">👤 Mon profil</a>
-  <a href="#apparence">🎨 Apparence</a>
-  <a href="#langue">🌐 Langue</a>
-  <a href="#notifications">🔔 Notifications</a>
-  <a href="#securite">🔒 Sécurité</a>
-</nav>
+  <a class="back-link" href="index.html">← Retour à l'accueil</a>
 
-<main>
+  <section class="dashboard-header">
+    <p class="eyebrow">VORTEX GAMING MEMBER AREA</p>
+    <h1>PLAYER <span style="color:#00c8ff">SPACE</span></h1>
+    <p>Gère ton profil et retrouve ton activité gaming.</p>
+  </section>
 
-<h1>Paramètres</h1>
-<p class="subtitle">Personnalise ton expérience VORTEX GAMING.</p>
+  <section class="dashboard-grid">
 
-<section class="card" id="profil">
-  <h2>👤 Mon profil</h2>
+    <article class="stat-card">
+      <span>JEUX FAVORIS</span>
+      <h2 id="favorite-count">0</h2>
+    </article>
 
-  <div class="profile">
-    <img id="avatar" class="avatar" alt="Photo de profil">
-    <div>
-      <strong id="profileName">Utilisateur VORTEX</strong>
-      <p class="description">Ton profil sur cet appareil</p>
+    <article class="stat-card">
+      <span>JEUX CONSULTÉS</span>
+      <h2 id="history-count">0</h2>
+    </article>
+
+    <article class="stat-card">
+      <span>STATUT</span>
+      <h2 style="font-size:20px">PLAYER</h2>
+    </article>
+
+  </section>
+
+  <section class="panel">
+    <h2>👤 Mon profil</h2>
+
+    <form class="profile-form" id="profile-form">
+      <input
+        type="text"
+        id="player-name"
+        placeholder="Ton pseudo de joueur"
+        maxlength="25"
+      >
+
+      <input
+        type="text"
+        id="player-bio"
+        placeholder="Ta présentation"
+        maxlength="120"
+      >
+
+      <button class="vortex-button" type="submit">
+        Enregistrer mon profil
+      </button>
+
+      <p id="profile-message" class="empty-state"></p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>❤️ Mes favoris</h2>
+    <div class="personal-list" id="favorites-list">
+      <p class="empty-state">Chargement...</p>
     </div>
-  </div>
+  </section>
 
-  <div class="row">
-    <label for="username">Nom d'utilisateur</label>
-    <input id="username" placeholder="Ton pseudo">
-  </div>
-
-  <div class="row">
-    <label for="email">Adresse e-mail</label>
-    <input id="email" type="email" placeholder="Ton e-mail">
-  </div>
-
-  <div class="row">
-    <label for="photo">Photo de profil</label>
-    <input id="photo" type="file" accept="image/*">
-  </div>
-
-  <button id="saveProfile">Enregistrer le profil</button>
-  <p class="description" id="profileMessage"></p>
-</section>
-
-<section class="card" id="apparence">
-  <h2>🎨 Apparence</h2>
-  <div class="row">
-    <div>
-      <strong>Thème du site</strong>
-      <p class="description">Choisis ton apparence préférée.</p>
+  <section class="panel">
+    <h2>🕘 Mon historique</h2>
+    <div class="personal-list" id="history-list">
+      <p class="empty-state">Chargement...</p>
     </div>
-    <select id="theme">
-      <option value="dark">Sombre</option>
-      <option value="light">Clair</option>
-    </select>
-  </div>
-</section>
+    <br>
+    <button class="vortex-button" id="clear-history">
+      Effacer l'historique
+    </button>
+  </section>
 
-<section class="card" id="langue">
-  <h2>🌐 Langue</h2>
-  <div class="row">
-    <div>
-      <strong>Langue préférée</strong>
-      <p class="description">Choisis ta langue préférée.</p>
+  <section class="panel">
+    <h2>⚙️ Paramètres</h2>
+
+    <div class="settings-options">
+      <label>
+        <input type="checkbox" id="animations" checked>
+        Activer les animations
+      </label>
+
+      <label>
+        <input type="checkbox" id="notifications">
+        Activer les notifications locales
+      </label>
+
+      <button class="vortex-button" id="save-settings">
+        Enregistrer les paramètres
+      </button>
+
+      <p id="settings-message" class="empty-state"></p>
     </div>
-    <select id="language">
-      <option value="fr">Français</option>
-      <option value="en">English</option>
-    </select>
-  </div>
-  <p class="description">La traduction complète du site sera ajoutée ultérieurement.</p>
-</section>
+  </section>
 
-<section class="card" id="notifications">
-  <h2>🔔 Notifications</h2>
-  <div class="row">
-    <div>
-      <strong>Préférences de notification</strong>
-      <p class="description">Enregistre ton choix sur cet appareil.</p>
-    </div>
-    <select id="notificationsSelect">
-      <option value="on">Activées</option>
-      <option value="off">Désactivées</option>
-    </select>
-  </div>
-</section>
-
-<section class="card" id="securite">
-  <h2>🔒 Sécurité</h2>
-  <p class="description">
-    Cette version ne possède pas encore de système de connexion sécurisé.
-    Les paramètres du profil sont enregistrés uniquement dans ton navigateur.
-  </p>
-  <button class="danger" id="reset">Réinitialiser mes paramètres</button>
-</section>
+  <section class="panel">
+    <h2>📥 Téléchargements</h2>
+    <p class="empty-state">
+      Ton espace de suivi des téléchargements sera disponible
+      lorsque le système de téléchargement autorisé sera intégré.
+    </p>
+  </section>
 
 </main>
-</div>
 
-<footer>© 2026 VORTEX GAMING — All rights reserved.</footer>
+<footer>
+  <a class="logo" href="index.html">VORTEX <span>GAMING</span></a>
+  <p>YOUR WORLD. YOUR GAMES.</p>
+  <small>© 2026 VORTEX GAMING</small>
+</footer>
 
 <script>
-const $ = id => document.getElementById(id);
+/* STORAGE */
 
-$("menuBtn").onclick = () => {
-  $("sidebar").classList.toggle("closed");
-};
-
-function loadSettings() {
-  const theme = localStorage.getItem("vortexTheme") || "dark";
-  $("theme").value = theme;
-  document.body.classList.toggle("light", theme === "light");
-
-  $("language").value = localStorage.getItem("vortexLanguage") || "fr";
-  $("notificationsSelect").value =
-    localStorage.getItem("vortexNotifications") || "on";
-
-  $("username").value = localStorage.getItem("vortexUsername") || "";
-  $("email").value = localStorage.getItem("vortexEmail") || "";
-
-  $("profileName").textContent =
-    $("username").value || "Utilisateur VORTEX";
-
-  $("avatar").src =
-    localStorage.getItem("vortexAvatar") || "";
-
-  $("avatar").style.display =
-    $("avatar").src ? "block" : "none";
+function readData(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || [];
+  } catch {
+    return [];
+  }
 }
 
-$("theme").onchange = () => {
-  const value = $("theme").value;
-  localStorage.setItem("vortexTheme", value);
-  document.body.classList.toggle("light", value === "light");
-};
+let favorites = readData("vortex_favorites");
+let history = readData("vortex_history");
 
-$("language").onchange = () => {
-  localStorage.setItem("vortexLanguage", $("language").value);
-};
+/* PROFILE */
 
-$("notificationsSelect").onchange = () => {
-  localStorage.setItem(
-    "vortexNotifications",
-    $("notificationsSelect").value
-  );
-};
+const nameInput = document.getElementById("player-name");
+const bioInput = document.getElementById("player-bio");
 
-$("photo").onchange = () => {
-  const file = $("photo").files[0];
-  if (!file) return;
+const savedProfile = JSON.parse(
+  localStorage.getItem("vortex_profile") || "{}"
+);
 
-  if (!file.type.startsWith("image/")) {
-    alert("Choisis une image valide.");
-    return;
-  }
+nameInput.value = savedProfile.name || "";
+bioInput.value = savedProfile.bio || "";
 
-  if (file.size > 1024 * 1024) {
-    alert("Image trop grande. Maximum 1 Mo.");
-    return;
-  }
+document.getElementById("profile-form").addEventListener("submit", event => {
+  event.preventDefault();
 
-  const reader = new FileReader();
-  reader.onload = () => {
-    $("avatar").src = reader.result;
-    $("avatar").style.display = "block";
+  const profile = {
+    name: nameInput.value.trim(),
+    bio: bioInput.value.trim()
   };
-  reader.readAsDataURL(file);
-};
 
-$("saveProfile").onclick = () => {
-  const username = $("username").value.trim();
-  const email = $("email").value.trim();
+  localStorage.setItem("vortex_profile", JSON.stringify(profile));
 
-  localStorage.setItem("vortexUsername", username);
-  localStorage.setItem("vortexEmail", email);
+  document.getElementById("profile-message").textContent =
+    "Profil enregistré avec succès.";
+});
 
-  if ($("photo").files[0]) {
-    localStorage.setItem("vortexAvatar", $("avatar").src);
+/* STATISTICS */
+
+function updateStats() {
+  favorites = readData("vortex_favorites");
+  history = readData("vortex_history");
+
+  document.getElementById("favorite-count").textContent =
+    favorites.length;
+
+  document.getElementById("history-count").textContent =
+    history.length;
+}
+
+/* PERSONAL LISTS */
+
+function displayList(containerId, items, type) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+
+  if (!items.length) {
+    container.innerHTML =
+      '<p class="empty-state">Aucun jeu pour le moment.</p>';
+    return;
   }
 
-  $("profileName").textContent = username || "Utilisateur VORTEX";
-  $("profileMessage").textContent = "Profil enregistré sur cet appareil.";
-};
+  items.forEach(game => {
+    const item = document.createElement("article");
+    item.className = "personal-item";
 
-$("reset").onclick = () => {
-  if (!confirm("Réinitialiser les paramètres VORTEX sur cet appareil ?")) return;
+    if (game.image) {
+      const img = document.createElement("img");
+      img.src = game.image;
+      img.alt = game.name || "Jeu vidéo";
+      img.loading = "lazy";
+      item.appendChild(img);
+    }
 
-  [
-    "vortexTheme",
-    "vortexLanguage",
-    "vortexNotifications",
-    "vortexUsername",
-    "vortexEmail",
-    "vortexAvatar"
-  ].forEach(key => localStorage.removeItem(key));
+    const title = document.createElement("h3");
+    title.textContent = game.name || "Jeu sans nom";
+    item.appendChild(title);
 
-  location.reload();
-};
+    if (type === "history" && game.date) {
+      const date = document.createElement("p");
+      date.className = "empty-state";
+      date.textContent = "Consulté le " + game.date;
+      item.appendChild(date);
+    }
 
-loadSettings();
+    if (type === "favorite") {
+      const remove = document.createElement("button");
+      remove.className = "vortex-button";
+      remove.textContent = "Retirer";
+
+      remove.addEventListener("click", () => {
+        favorites = favorites.filter(fav => fav.id !== game.id);
+
+        localStorage.setItem(
+          "vortex_favorites",
+          JSON.stringify(favorites)
+        );
+
+        refreshPage();
+      });
+
+      item.appendChild(remove);
+    }
+
+    container.appendChild(item);
+  });
+}
+
+/* REFRESH */
+
+function refreshPage() {
+  updateStats();
+
+  displayList(
+    "favorites-list",
+    favorites,
+    "favorite"
+  );
+
+  displayList(
+    "history-list",
+    history,
+    "history"
+  );
+}
+
+refreshPage();
+
+/* CLEAR HISTORY */
+
+document.getElementById("clear-history").addEventListener("click", () => {
+  if (!confirm("Effacer tout ton historique ?")) return;
+
+  history = [];
+
+  localStorage.setItem("vortex_history", JSON.stringify(history));
+
+  refreshPage();
+});
+
+/* SETTINGS */
+
+const animationInput = document.getElementById("animations");
+const notificationInput = document.getElementById("notifications");
+
+const savedSettings = JSON.parse(
+  localStorage.getItem("vortex_settings") || "{}"
+);
+
+animationInput.checked = savedSettings.animations !== false;
+notificationInput.checked = savedSettings.notifications === true;
+
+document.getElementById("save-settings").addEventListener("click", () => {
+  const settings = {
+    animations: animationInput.checked,
+    notifications: notificationInput.checked
+  };
+
+  localStorage.setItem("vortex_settings", JSON.stringify(settings));
+
+  document.getElementById("settings-message").textContent =
+    "Paramètres enregistrés.";
+});
+
+/* ANIMATIONS */
+
+if (!animationInput.checked) {
+  document.documentElement.style.scrollBehavior = "auto";
+}
 </script>
 
 </body>
