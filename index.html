@@ -3,39 +3,68 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="VORTEX GAMING : explore des milliers de jeux vidéo.">
-<title>VORTEX GAMING | Gameverse</title>
+<title>VORTEX GAMING | GAMEVERSE</title>
 <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <header class="topbar">
-
-  <button class="menu-btn" id="menuBtn" aria-label="Ouvrir le menu">
+  <button class="menu-trigger" id="vortexMenuBtn"
+          aria-label="Ouvrir le menu" aria-expanded="false">
     ☰
   </button>
 
-  <a class="logo" href="index.html">
-    VORTEX <span>GAMING</span>
-  </a>
-
+  <a class="logo" href="index.html">VORTEX <span>GAMING</span></a>
   <span class="tagline">THE WORLD OF GAMES</span>
-
-  <a class="settings-link" href="settings.html">⚙ Settings</a>
-
 </header>
 
-<div class="menu-overlay" id="menuOverlay"></div>
+<div class="menu-overlay" id="vortexOverlay"></div>
 
-<nav class="main-menu" id="mainMenu">
-  <div class="menu-title">VORTEX MENU</div>
-  <a href="index.html">🏠 Accueil</a>
-  <a href="#catalogue">🎮 Catalogue</a>
-  <a href="#featured">⭐ Jeux à la une</a>
-  <a href="settings.html">⚙ Paramètres</a>
-  <a href="settings.html#profil">👤 Mon profil</a>
-</nav>
+<aside class="vortex-menu" id="vortexMenu">
+  <div class="menu-header">
+    <div>
+      <span class="menu-label">WELCOME TO</span>
+      <h2>VORTEX <span>GAMING</span></h2>
+    </div>
+    <button id="vortexClose" aria-label="Fermer le menu">✕</button>
+  </div>
+
+  <div class="menu-profile">
+    <div class="profile-avatar">V</div>
+    <div>
+      <strong>PLAYER SPACE</strong>
+      <p>Bienvenue dans ton univers</p>
+    </div>
+  </div>
+
+  <nav class="menu-navigation">
+
+    <p class="menu-title">PRINCIPAL</p>
+    <a href="index.html">⌂ <span>Accueil</span></a>
+    <a href="#catalogue">▦ <span>Tous les jeux</span></a>
+    <a href="#featured">★ <span>Jeux à la une</span></a>
+
+    <p class="menu-title">EXPLORER</p>
+    <a href="#catalogue">🌐 <span>Jeux en ligne</span></a>
+    <a href="#catalogue">🎮 <span>Jeux hors ligne</span></a>
+    <a href="#catalogue">🆓 <span>Jeux gratuits</span></a>
+    <a href="#catalogue">🔥 <span>Jeux populaires</span></a>
+    <a href="#catalogue">🆕 <span>Nouveautés</span></a>
+
+    <p class="menu-title">ESPACE PERSONNEL</p>
+    <a href="settings.html">👤 <span>Mon profil</span></a>
+    <a href="settings.html">♥ <span>Mes favoris</span></a>
+    <a href="settings.html">◷ <span>Historique</span></a>
+    <a href="settings.html">⚙ <span>Paramètres</span></a>
+
+  </nav>
+
+  <div class="menu-footer">
+    <span>VORTEX GAMING</span>
+    <small>YOUR WORLD. YOUR GAMES.</small>
+  </div>
+</aside>
 
 <section class="hero">
   <p class="eyebrow">WELCOME TO THE NEXT LEVEL</p>
@@ -44,11 +73,10 @@
   <a class="hero-button" href="#catalogue">Explorer les jeux</a>
 </section>
 
-<main>
+<main id="catalogue">
 
 <section class="featured" id="featured">
   <h2>JEUX À LA UNE</h2>
-
   <div class="featured-grid">
 
     <article class="feature-card blood">
@@ -70,8 +98,7 @@
   </div>
 </section>
 
-<section class="catalogue-section" id="catalogue">
-
+<section class="catalogue-section">
   <div class="section-heading">
     <div>
       <p class="eyebrow">THE COLLECTION</p>
@@ -80,8 +107,7 @@
     <span id="game-count">Chargement...</span>
   </div>
 
-  <input id="search" type="search"
-         placeholder="Rechercher un jeu...">
+  <input id="search" type="search" placeholder="Rechercher un jeu...">
 
   <div class="filters">
     <select id="genre">
@@ -104,17 +130,13 @@
   </button>
 
   <p id="message" class="message"></p>
-
 </section>
 
 </main>
 
 <footer>
-  <a class="logo" href="index.html">
-    VORTEX <span>GAMING</span>
-  </a>
-  <p>Catalogue de jeux vidéo. Les droits appartiennent à leurs éditeurs.</p>
-  <a href="settings.html">Paramètres</a>
+  <a class="logo" href="index.html">VORTEX <span>GAMING</span></a>
+  <p>Catalogue de jeux vidéo. Les droits des jeux appartiennent à leurs éditeurs.</p>
 </footer>
 
 <script src="scripts.js"></script>
