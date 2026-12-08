@@ -12,7 +12,6 @@
 
 <body>
 
-<!-- BARRE PRINCIPALE -->
 <header class="topbar">
 
   <button
@@ -31,10 +30,8 @@
 
 </header>
 
-<!-- FOND DU MENU -->
 <div class="menu-overlay" id="vortexOverlay"></div>
 
-<!-- MENU LATERAL -->
 <aside class="vortex-menu" id="vortexMenu">
 
   <div class="menu-header">
@@ -48,13 +45,17 @@
     </button>
   </div>
 
+  <!-- PROFIL DYNAMIQUE -->
   <div class="menu-profile">
-    <div class="profile-avatar">V</div>
+
+    <div class="profile-avatar" id="menuAvatar">V</div>
 
     <div>
-      <strong>PLAYER SPACE</strong>
-      <p>Bienvenue dans ton univers</p>
+      <strong id="menuPlayerName">PLAYER SPACE</strong>
+      <p id="menuPlayerStats">Bienvenue dans ton univers</p>
+      <a href="profile.html">Voir mon profil →</a>
     </div>
+
   </div>
 
   <nav class="menu-navigation">
@@ -89,7 +90,6 @@
 
 </aside>
 
-<!-- ACCUEIL -->
 <section class="hero">
 
   <p class="eyebrow">WELCOME TO THE NEXT LEVEL</p>
@@ -111,7 +111,6 @@
 
 <main>
 
-  <!-- JEUX A LA UNE -->
   <section class="featured" id="featured">
 
     <p class="eyebrow">VORTEX SELECTION</p>
@@ -140,7 +139,6 @@
 
   </section>
 
-  <!-- CATALOGUE -->
   <section class="catalogue-section" id="catalogue">
 
     <div class="catalogue-toolbar">
@@ -157,7 +155,6 @@
 
     </div>
 
-    <!-- RECHERCHE -->
     <div class="search-area">
 
       <input
@@ -183,7 +180,6 @@
 
     </div>
 
-    <!-- RESULTATS -->
     <div id="games" class="games-grid">
       <p>Chargement des jeux...</p>
     </div>
@@ -198,7 +194,6 @@
 
 </main>
 
-<!-- PIED DE PAGE -->
 <footer>
 
   <a class="logo" href="index.html">
@@ -215,6 +210,86 @@
   </small>
 
 </footer>
+
+<!-- PROFIL DYNAMIQUE -->
+<script>
+(function () {
+
+  const PROFILE_KEY = "vortex_player_profile";
+
+  function updatePlayerMenu() {
+
+    let profile = {};
+
+    try {
+      profile = JSON.parse(
+        localStorage.getItem(PROFILE_KEY)
+      ) || {};
+    } catch (error) {
+      profile = {};
+    }
+
+    const name = profile.name || "PLAYER SPACE";
+
+    const nameElement =
+      document.getElementById("menuPlayerName");
+
+    const avatarElement =
+      document.getElementById("menuAvatar");
+
+    const statsElement =
+      document.getElementById("menuPlayerStats");
+
+    if (!nameElement || !avatarElement || !statsElement) {
+      return;
+    }
+
+    nameElement.textContent = name;
+
+    let favorites = [];
+
+    try {
+      favorites = JSON.parse(
+        localStorage.getItem("vortex_favorites")
+      ) || [];
+    } catch (error) {
+      favorites = [];
+    }
+
+    statsElement.textContent =
+      favorites.length + " jeu(x) favori(s)";
+
+    avatarElement.replaceChildren();
+
+    if (profile.avatar) {
+
+      const image = document.createElement("img");
+
+      image.src = profile.avatar;
+      image.alt = "Avatar du joueur";
+
+      image.onerror = function () {
+        avatarElement.textContent =
+          name.charAt(0).toUpperCase();
+      };
+
+      avatarElement.appendChild(image);
+
+    } else {
+
+      avatarElement.textContent =
+        name.charAt(0).toUpperCase();
+
+    }
+
+  }
+
+  updatePlayerMenu();
+
+  window.addEventListener("storage", updatePlayerMenu);
+
+})();
+</script>
 
 <!-- SCRIPT PRINCIPAL -->
 <script src="scripts.js"></script>
