@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MON PROFIL | VORTEX GAMING</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+.profile-page {
+  max-width: 1100px;
+  margin: 50px auto;
+  padding: 20px;
+}
+
+.profile-banner {
+  background: linear-gradient(120deg,#17102c,#101d42);
+  border: 1px solid #6545ff;
+  border-radius: 20px;
+  padding: 35px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.profile-avatar {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#713cff,#00c8ff);
+  display: grid;
+  place-items: center;
+  font-size: 42px;
+  font-weight: bold;
+  color: white;
+  overflow: hidden;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-info h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.profile-info p {
+  color: #aaa;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 18px;
+  margin: 30px 0;
+}
+
+.stat-card {
+  background: #151525;
+  border: 1px solid #29294a;
+  padding: 25px;
+  border-radius: 15px;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 30px;
+  color: #8a65ff;
+}
+
+.profile-panel {
+  background: #151525;
+  border: 1px solid #29294a;
+  padding: 25px;
+  border-radius: 15px;
+  margin-bottom: 25px;
+}
+
+.profile-panel input {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  background: #090914;
+  border: 1px solid #444;
+  color: white;
+  border-radius: 8px;
+}
+
+.profile-button {
+  padding: 12px 20px;
+  background: linear-gradient(90deg,#743cff,#007cff);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.profile-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+  gap: 15px;
+}
+
+.profile-game {
+  background: #090914;
+  border-radius: 10px;
+  overflow: hidden;
+  padding-bottom: 10px;
+}
+
+.profile-game img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+}
+
+.profile-game h4 {
+  padding: 0 10px;
+}
+
+.profile-game p {
+  padding: 0 10px;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.back-home {
+  display: inline-block;
+  margin-bottom: 25px;
+  color: #8d75ff;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <a class="logo" href="index.html">
+    VORTEX <span>GAMING</span>
+  </a>
+  <span class="tagline">PLAYER PROFILE</span>
+</header>
+
+<main class="profile-page">
+
+<a class="back-home" href="index.html">← Retour à l'accueil</a>
+
+<section class="profile-banner">
+
+  <div class="profile-avatar" id="avatar">V</div>
+
+  <div class="profile-info">
+    <p class="eyebrow">VORTEX PLAYER</p>
+    <h1 id="displayName">PLAYER</h1>
+    <p id="displayEmail">Aucune adresse e-mail</p>
+    <small id="createdDate"></small>
+  </div>
+
+</section>
+
+<section class="profile-stats">
+
+  <div class="stat-card">
+    <strong id="favoriteCount">0</strong>
+    <span>Jeux favoris</span>
+  </div>
+
+  <div class="stat-card">
+    <strong id="historyCount">0</strong>
+    <span>Jeux consultés</span>
+  </div>
+
+  <div class="stat-card">
+    <strong>GAMEVERSE</strong>
+    <span>Espace personnel</span>
+  </div>
+
+</section>
+
+<section class="profile-panel">
+
+  <h2>MODIFIER MON PROFIL</h2>
+
+  <label for="playerName">Nom du joueur</label>
+  <input id="playerName" type="text" maxlength="30"
+         placeholder="Ton nom">
+
+  <label for="playerEmail">Adresse e-mail (facultative)</label>
+  <input id="playerEmail" type="email"
+         placeholder="exemple@email.com">
+
+  <label for="playerAvatar">Lien de ton avatar (facultatif)</label>
+  <input id="playerAvatar" type="url"
+         placeholder="https://...">
+
+  <button class="profile-button" id="saveProfile">
+    ENREGISTRER MON PROFIL
+  </button>
+
+  <p id="profileMessage"></p>
+
+</section>
+
+<section class="profile-panel">
+
+  <h2>♥ MES FAVORIS</h2>
+  <div class="profile-games" id="favoriteGames"></div>
+
+</section>
+
+<section class="profile-panel">
+
+  <h2>◷ MON HISTORIQUE</h2>
+  <div class="profile-games" id="historyGames"></div>
+
+</section>
+
+</main>
+
+<script>
+const PROFILE_KEY = "vortex_player_profile";
+
+function getArray(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function getProfile() {
+  try {
+    return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+let profile = getProfile();
+
+if (!profile.created) {
+  profile.created = new Date().toLocaleDateString("fr-FR");
+}
+
+const nameInput = document.getElementById("playerName");
+const emailInput = document.getElementById("playerEmail");
+const avatarInput = document.getElementById("playerAvatar");
+
+nameInput.value = profile.name || "";
+emailInput.value = profile.email || "";
+avatarInput.value = profile.avatar || "";
+
+function renderProfile() {
+  const name = profile.name || "PLAYER";
+  const email = profile.email || "Aucune adresse e-mail";
+
+  document.getElementById("displayName").textContent = name;
+  document.getElementById("displayEmail").textContent = email;
+  document.getElementById("createdDate").textContent =
+    "Membre depuis le " + profile.created;
+
+  const avatar = document.getElementById("avatar");
+
+  avatar.replaceChildren();
+
+  if (profile.avatar) {
+    const image = document.createElement("img");
+    image.src = profile.avatar;
+    image.alt = "Avatar du joueur";
+    image.onerror = () => {
+      avatar.textContent = name.charAt(0).toUpperCase();
+    };
+    avatar.appendChild(image);
+  } else {
+    avatar.textContent = name.charAt(0).toUpperCase();
+  }
+
+  const favorites = getArray("vortex_favorites");
+  const history = getArray("vortex_history");
+
+  document.getElementById("favoriteCount").textContent =
+    favorites.length;
+
+  document.getElementById("historyCount").textContent =
+    history.length;
+
+  renderGames("favoriteGames", favorites);
+  renderGames("historyGames", history);
+}
+
+function renderGames(containerId, games) {
+  const container = document.getElementById(containerId);
+  container.replaceChildren();
+
+  if (!games.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "Aucun jeu pour le moment.";
+    container.appendChild(empty);
+    return;
+  }
+
+  games.forEach(game => {
+    const card = document.createElement("article");
+    card.className = "profile-game";
+
+    if (game.image) {
+      const image = document.createElement("img");
+      image.src = game.image;
+      image.alt = game.name || "Jeu vidéo";
+      card.appendChild(image);
+    }
+
+    const title = document.createElement("h4");
+    title.textContent = game.name || "Jeu vidéo";
+
+    const date = document.createElement("p");
+    date.textContent = game.date || "";
+
+    card.append(title, date);
+    container.appendChild(card);
+  });
+}
+
+document.getElementById("saveProfile")
+  .addEventListener("click", () => {
+
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const avatar = avatarInput.value.trim();
+
+    if (!name) {
+      document.getElementById("profileMessage").textContent =
+        "Entre un nom de joueur.";
+      return;
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      document.getElementById("profileMessage").textContent =
+        "Vérifie ton adresse e-mail.";
+      return;
+    }
+
+    profile = {
+      name,
+      email,
+      avatar,
+      created: profile.created || new Date().toLocaleDateString("fr-FR")
+    };
+
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+
+    document.getElementById("profileMessage").textContent =
+      "Profil enregistré avec succès !";
+
+    renderProfile();
+  });
+
+renderProfile();
+</script>
+
+</body>
+</html>
