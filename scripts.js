@@ -1,5 +1,6 @@
 /* =========================================
    VORTEX GAMING - GAMEVERSE SYSTEM
+   VERSION 2.0
 ========================================= */
 
 const API_URL = "https://vortex-gaming-api.blazedeamon8.workers.dev/";
@@ -23,7 +24,8 @@ const messageElement = document.getElementById("message");
 
 function readStorage(key) {
   try {
-    return JSON.parse(localStorage.getItem(key)) || [];
+    const value = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value) ? value : [];
   } catch {
     return [];
   }
@@ -67,6 +69,7 @@ let currentSearch = "";
 let currentGenre = "";
 let currentSort = "-rating";
 let loading = false;
+let requestNumber = 0;
 
 const PAGE_SIZE = 20;
 
@@ -75,13 +78,15 @@ async function fetchGames(reset = false) {
 
   loading = true;
 
+  const thisRequest = ++requestNumber;
+
   if (reset) {
     currentPage = 1;
     gamesContainer.innerHTML = "<p>Chargement des jeux...</p>";
   }
 
-  messageElement.textContent = "";
-  loadMoreBtn.hidden = true;
+  if (messageElement) messageElement.textContent = "";
+  if (loadMoreBtn) loadMoreBtn.hidden = true;
 
   try {
     const params = new URLSearchParams({
@@ -102,8 +107,10 @@ async function fetchGames(reset = false) {
     const data = await response.json();
 
     if (!Array.isArray(data.results)) {
-      throw new Error("Données invalides");
+      throw new Error("Format de données invalide.");
     }
+
+    if (thisRequest !== requestNumber) return;
 
     if (reset) gamesContainer.innerHTML = "";
 
@@ -115,21 +122,31 @@ async function fetchGames(reset = false) {
       gamesContainer.appendChild(createGameCard(game));
     });
 
-    countElement.textContent =
-      (data.count || 0).toLocaleString("fr-FR") + " jeux dans la base";
+    if (countElement) {
+      countElement.textContent =
+        (data.count || 0).toLocaleString("fr-FR") +
+        " jeux dans la base";
+    }
 
-    loadMoreBtn.hidden = !data.next;
+    if (loadMoreBtn) {
+      loadMoreBtn.hidden = !data.next;
+    }
+
     currentPage++;
 
   } catch (error) {
-    console.error(error);
-    messageElement.textContent =
-      "Impossible de charger les jeux. Vérifie ta connexion.";
+    console.error("VORTEX CATALOGUE :", error);
+
+    if (messageElement) {
+      messageElement.textContent =
+        "Impossible de charger les jeux. Vérifie ta connexion.";
+    }
 
     if (reset) {
       gamesContainer.innerHTML =
         "<p>Le catalogue est momentanément indisponible.</p>";
     }
+
   } finally {
     loading = false;
   }
@@ -139,6 +156,10 @@ async function fetchGames(reset = false) {
 
 function isFavorite(id) {
   return favorites.some(game => game.id === id);
+}
+
+function saveFavorites() {
+  localStorage.setItem("vortex_favorites", JSON.stringify(favorites));
 }
 
 function toggleFavorite(game, button) {
@@ -152,9 +173,13 @@ function toggleFavorite(game, button) {
     });
   }
 
-  localStorage.setItem("vortex_favorites", JSON.stringify(favorites));
+  saveFavorites();
 
-  button.textContent = isFavorite(game.id) ? "♥ Favori" : "♡ Favoris";
+  if (button) {
+    button.textContent = isFavorite(game.id)
+      ? "♥ Favori"
+      : "♡ Favoris";
+  }
 }
 
 /* HISTORY */
@@ -179,6 +204,34 @@ function addToHistory(game) {
 async function showGameDetails(game) {
   addToHistory(game);
 
+  const modal = document.createElement("div");
+  modal.className = "game-modal";
+  modal.innerHTML = `
+    <div class="game-modal-content">
+      <button class="modal-close" aria-label="Fermer">✕</button>
+      <p>Chargement des informations...</p>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const close = () => {
+    modal.remove();
+    document.removeEventListener("keydown", escapeModal);
+  };
+
+  function escapeModal(event) {
+    if (event.key === "Escape") close();
+  }
+
+  modal.querySelector(".modal-close").addEventListener("click", close);
+
+  modal.addEventListener("click", event => {
+    if (event.target === modal) close();
+  });
+
+  document.addEventListener("keydown", escapeModal);
+
   let details = game;
 
   try {
@@ -186,15 +239,13 @@ async function showGameDetails(game) {
 
     if (response.ok) {
       const data = await response.json();
-
       if (data.id) details = data;
     }
   } catch (error) {
     console.warn("Détails supplémentaires indisponibles.");
   }
 
-  const modal = document.createElement("div");
-  modal.className = "game-modal";
+  if (!modal.isConnected) return;
 
   const platforms = (details.platforms || [])
     .map(item => item.platform?.name)
@@ -206,70 +257,76 @@ async function showGameDetails(game) {
     .filter(Boolean)
     .join(", ");
 
-  const website = details.website || "";
+  const description = details.description_raw ||
+    details.description ||
+    "Aucune description disponible.";
 
-  modal.innerHTML = `
-    <div class="game-modal-content">
-      <button class="modal-close" aria-label="Fermer">✕</button>
+  const website = safeURL(details.website || "");
 
-      <img class="modal-cover" src="${escapeHTML(details.background_image || "")}" alt="">
+  modal.querySelector(".game-modal-content").innerHTML = `
+    <button class="modal-close" aria-label="Fermer">✕</button>
 
-      <div class="modal-information">
-        <p class="eyebrow">VORTEX GAMEVERSE</p>
-        <h2>${escapeHTML(details.name || "Jeu vidéo")}</h2>
+    <img
+      class="modal-cover"
+      src="${escapeHTML(details.background_image || "")}"
+      alt="${escapeHTML(details.name || "Jeu vidéo")}"
+    >
 
-        <div class="modal-stats">
-          <span>⭐ ${escapeHTML(String(details.rating || "N/A"))}</span>
-          <span>📅 ${escapeHTML(details.released || "Inconnue")}</span>
-        </div>
+    <div class="modal-information">
 
-        <p><strong>Genres :</strong> ${escapeHTML(genres || "Non renseignés")}</p>
-        <p><strong>Plateformes :</strong> ${escapeHTML(platforms || "Non renseignées")}</p>
+      <p class="eyebrow">VORTEX GAMING • GAMEVERSE</p>
 
-        <p class="modal-description">
-          ${escapeHTML(stripHTML(details.description_raw || "Aucune description disponible."))}
-        </p>
+      <h2>${escapeHTML(details.name || "Jeu vidéo")}</h2>
 
-        <button class="modal-favorite vortex-button">
-          ${isFavorite(game.id) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}
-        </button>
-
-        ${website ? `
-          <a class="modal-website" href="${safeURL(website)}"
-             target="_blank" rel="noopener noreferrer">
-             Site officiel du jeu ↗
-          </a>
-        ` : ""}
+      <div class="modal-stats">
+        <span>⭐ ${escapeHTML(String(details.rating || "N/A"))}</span>
+        <span>📅 ${escapeHTML(details.released || "Inconnue")}</span>
       </div>
+
+      <p><strong>Genres :</strong>
+        ${escapeHTML(genres || "Non renseignés")}
+      </p>
+
+      <p><strong>Plateformes :</strong>
+        ${escapeHTML(platforms || "Non renseignées")}
+      </p>
+
+      <h3>À propos du jeu</h3>
+
+      <p class="modal-description">
+        ${escapeHTML(stripHTML(description))}
+      </p>
+
+      <button class="modal-favorite vortex-button">
+        ${isFavorite(game.id)
+          ? "♥ Retirer des favoris"
+          : "♡ Ajouter aux favoris"}
+      </button>
+
+      ${website !== "#" ? `
+        <a class="modal-website"
+           href="${website}"
+           target="_blank"
+           rel="noopener noreferrer">
+           Site officiel ↗
+        </a>
+      ` : ""}
+
     </div>
   `;
 
-  document.body.appendChild(modal);
-
-  const close = () => modal.remove();
-
   modal.querySelector(".modal-close").addEventListener("click", close);
-
-  modal.addEventListener("click", event => {
-    if (event.target === modal) close();
-  });
 
   modal.querySelector(".modal-favorite").addEventListener("click", event => {
     toggleFavorite(game, event.currentTarget);
 
-    event.currentTarget.textContent =
-      isFavorite(game.id) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris";
-  });
-
-  document.addEventListener("keydown", function escapeModal(event) {
-    if (event.key === "Escape") {
-      close();
-      document.removeEventListener("keydown", escapeModal);
-    }
+    event.currentTarget.textContent = isFavorite(game.id)
+      ? "♥ Retirer des favoris"
+      : "♡ Ajouter aux favoris";
   });
 }
 
-/* SECURITY HELPERS */
+/* SECURITY */
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -283,7 +340,7 @@ function escapeHTML(value) {
 
 function stripHTML(value) {
   const element = document.createElement("div");
-  element.textContent = value;
+  element.innerHTML = escapeHTML(value);
   return element.textContent;
 }
 
@@ -310,20 +367,25 @@ function createGameCard(game) {
   image.alt = game.name || "Jeu vidéo";
   image.loading = "lazy";
 
-  image.onerror = () => image.style.display = "none";
+  image.onerror = () => {
+    image.style.display = "none";
+  };
 
   const title = document.createElement("h3");
-  title.textContent = game.name;
+  title.textContent = game.name || "Jeu sans nom";
 
-  const details = document.createElement("p");
-  details.textContent =
+  const information = document.createElement("p");
+
+  information.textContent =
     "⭐ " + (game.rating || "N/A") +
     " | " + (game.released || "Date inconnue");
 
   const favoriteBtn = document.createElement("button");
   favoriteBtn.className = "favorite-button";
-  favoriteBtn.textContent =
-    isFavorite(game.id) ? "♥ Favori" : "♡ Favoris";
+
+  favoriteBtn.textContent = isFavorite(game.id)
+    ? "♥ Favori"
+    : "♡ Favoris";
 
   favoriteBtn.addEventListener("click", () => {
     toggleFavorite(game, favoriteBtn);
@@ -337,7 +399,7 @@ function createGameCard(game) {
     showGameDetails(game);
   });
 
-  card.append(image, title, details, favoriteBtn, detailsBtn);
+  card.append(image, title, information, favoriteBtn, detailsBtn);
 
   return card;
 }
@@ -345,6 +407,8 @@ function createGameCard(game) {
 /* GENRES */
 
 async function loadGenres() {
+  if (!genreSelect) return;
+
   try {
     const response = await fetch(API_URL + "genres");
 
@@ -358,8 +422,9 @@ async function loadGenres() {
       option.textContent = genre.name;
       genreSelect.appendChild(option);
     });
+
   } catch (error) {
-    console.error("Genres indisponibles", error);
+    console.warn("Genres indisponibles.");
   }
 }
 
