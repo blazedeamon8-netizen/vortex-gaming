@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>MON PROFIL | VORTEX GAMING</title>
-
 <link rel="stylesheet" href="style.css">
 
 <style>
@@ -112,11 +111,6 @@
   margin-top: 10px;
 }
 
-.avatar-label:hover,
-.profile-button:hover {
-  opacity: 0.85;
-}
-
 .avatar-preview {
   width: 100px;
   height: 100px;
@@ -156,6 +150,72 @@
   color: white;
   cursor: pointer;
   margin-top: 10px;
+}
+
+/* XP SYSTEM */
+
+.xp-panel {
+  background: linear-gradient(135deg,#17102c,#101d42);
+  border: 1px solid #6545ff;
+  padding: 28px;
+  border-radius: 18px;
+  margin: 30px 0;
+}
+
+.xp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.xp-level {
+  font-size: 34px;
+  font-weight: bold;
+  color: #a98aff;
+}
+
+.xp-rank {
+  display: inline-block;
+  padding: 8px 15px;
+  background: #29204b;
+  border: 1px solid #8a65ff;
+  border-radius: 20px;
+  color: #c8b8ff;
+  font-weight: bold;
+}
+
+.xp-bar {
+  width: 100%;
+  height: 17px;
+  background: #080817;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 20px 0 10px;
+}
+
+.xp-progress {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg,#743cff,#00c8ff);
+  border-radius: 20px;
+  transition: width 1s ease;
+}
+
+.xp-details {
+  display: flex;
+  justify-content: space-between;
+  color: #aaa;
+  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.xp-message {
+  color: #a98aff;
+  margin-top: 18px;
+  font-size: 14px;
 }
 
 .profile-games {
@@ -227,6 +287,34 @@
 
 </section>
 
+<!-- XP SYSTEM -->
+
+<section class="xp-panel">
+
+  <div class="xp-header">
+    <div>
+      <p class="eyebrow">VORTEX RANK SYSTEM</p>
+      <div class="xp-level" id="xpLevel">NIVEAU 1</div>
+    </div>
+
+    <span class="xp-rank" id="xpRank">ROOKIE</span>
+  </div>
+
+  <div class="xp-bar">
+    <div class="xp-progress" id="xpProgress"></div>
+  </div>
+
+  <div class="xp-details">
+    <span id="xpCurrent">0 XP</span>
+    <span id="xpNext">100 XP</span>
+  </div>
+
+  <p class="xp-message" id="xpMessage">
+    Continue à explorer GAMEVERSE pour progresser !
+  </p>
+
+</section>
+
 <section class="profile-stats">
 
   <div class="stat-card">
@@ -240,8 +328,8 @@
   </div>
 
   <div class="stat-card">
-    <strong>GAMEVERSE</strong>
-    <span>Espace personnel</span>
+    <strong id="totalXP">0</strong>
+    <span>XP accumulés</span>
   </div>
 
 </section>
@@ -266,15 +354,11 @@
       📷 CHOISIR UNE PHOTO
     </label>
 
-    <input id="playerAvatar" type="file"
-           accept="image/*">
+    <input id="playerAvatar" type="file" accept="image/*">
 
-    <div class="avatar-preview" id="avatarPreview">
-      V
-    </div>
+    <div class="avatar-preview" id="avatarPreview">V</div>
 
-    <button class="remove-avatar" id="removeAvatar"
-            type="button">
+    <button class="remove-avatar" id="removeAvatar" type="button">
       Supprimer la photo
     </button>
 
@@ -291,24 +375,23 @@
 </section>
 
 <section class="profile-panel">
-
   <h2>♥ MES FAVORIS</h2>
   <div class="profile-games" id="favoriteGames"></div>
-
 </section>
 
 <section class="profile-panel">
-
   <h2>◷ MON HISTORIQUE</h2>
   <div class="profile-games" id="historyGames"></div>
-
 </section>
 
 </main>
 
 <script>
 const PROFILE_KEY = "vortex_player_profile";
+const XP_KEY = "vortex_player_xp";
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
+
+/* STORAGE */
 
 function getArray(key) {
   try {
@@ -327,6 +410,15 @@ function getProfile() {
   }
 }
 
+function getXP() {
+  try {
+    const data = JSON.parse(localStorage.getItem(XP_KEY));
+    return Math.max(0, Number(data?.xp) || 0);
+  } catch {
+    return 0;
+  }
+}
+
 let profile = getProfile();
 let selectedAvatar = profile.avatar || "";
 
@@ -342,6 +434,8 @@ const profileMessage = document.getElementById("profileMessage");
 
 nameInput.value = profile.name || "";
 emailInput.value = profile.email || "";
+
+/* AVATAR */
 
 function showAvatar(container, source, fallback) {
   container.replaceChildren();
@@ -364,6 +458,7 @@ function showAvatar(container, source, fallback) {
 
 function updatePreview() {
   const name = nameInput.value.trim() || "V";
+
   showAvatar(
     avatarPreview,
     selectedAvatar,
@@ -377,7 +472,7 @@ avatarInput.addEventListener("change", () => {
   if (!file) return;
 
   if (!file.type.startsWith("image/")) {
-    profileMessage.textContent = "Choisis un fichier image valide.";
+    profileMessage.textContent = "Choisis une image valide.";
     avatarInput.value = "";
     return;
   }
@@ -413,36 +508,49 @@ document.getElementById("removeAvatar")
 
 nameInput.addEventListener("input", updatePreview);
 
-function renderProfile() {
-  const name = profile.name || "PLAYER";
-  const email = profile.email || "Aucune adresse e-mail";
+/* XP AND RANKS */
 
-  document.getElementById("displayName").textContent = name;
-  document.getElementById("displayEmail").textContent = email;
-
-  document.getElementById("createdDate").textContent =
-    "Membre depuis le " + profile.created;
-
-  showAvatar(
-    document.getElementById("avatar"),
-    profile.avatar,
-    name.charAt(0).toUpperCase()
-  );
-
-  updatePreview();
-
-  const favorites = getArray("vortex_favorites");
-  const history = getArray("vortex_history");
-
-  document.getElementById("favoriteCount").textContent =
-    favorites.length;
-
-  document.getElementById("historyCount").textContent =
-    history.length;
-
-  renderGames("favoriteGames", favorites);
-  renderGames("historyGames", history);
+function getRank(level) {
+  if (level >= 50) return "LEGEND";
+  if (level >= 40) return "MASTER";
+  if (level >= 30) return "DIAMOND";
+  if (level >= 20) return "PLATINUM";
+  if (level >= 15) return "GOLD";
+  if (level >= 10) return "SILVER";
+  if (level >= 5) return "BRONZE";
+  return "ROOKIE";
 }
+
+function renderXP() {
+  const xp = getXP();
+  const level = Math.floor(xp / 100) + 1;
+  const progress = xp % 100;
+  const rank = getRank(level);
+
+  document.getElementById("xpLevel").textContent =
+    "NIVEAU " + level;
+
+  document.getElementById("xpRank").textContent = rank;
+
+  document.getElementById("xpProgress").style.width =
+    progress + "%";
+
+  document.getElementById("xpCurrent").textContent =
+    progress + " / 100 XP";
+
+  document.getElementById("xpNext").textContent =
+    (100 - progress) + " XP avant le prochain niveau";
+
+  document.getElementById("totalXP").textContent = xp;
+
+  document.getElementById("xpMessage").textContent =
+    level >= 50
+      ? "👑 Tu as atteint le rang LEGEND !"
+      : "Encore " + (100 - progress) +
+        " XP pour atteindre le niveau " + (level + 1) + " !";
+}
+
+/* GAMES */
 
 function renderGames(containerId, games) {
   const container = document.getElementById(containerId);
@@ -476,6 +584,43 @@ function renderGames(containerId, games) {
     container.appendChild(card);
   });
 }
+
+/* PROFILE */
+
+function renderProfile() {
+  const name = profile.name || "PLAYER";
+  const email = profile.email || "Aucune adresse e-mail";
+
+  document.getElementById("displayName").textContent = name;
+  document.getElementById("displayEmail").textContent = email;
+
+  document.getElementById("createdDate").textContent =
+    "Membre depuis le " + profile.created;
+
+  showAvatar(
+    document.getElementById("avatar"),
+    profile.avatar,
+    name.charAt(0).toUpperCase()
+  );
+
+  updatePreview();
+
+  const favorites = getArray("vortex_favorites");
+  const history = getArray("vortex_history");
+
+  document.getElementById("favoriteCount").textContent =
+    favorites.length;
+
+  document.getElementById("historyCount").textContent =
+    history.length;
+
+  renderGames("favoriteGames", favorites);
+  renderGames("historyGames", history);
+
+  renderXP();
+}
+
+/* SAVE PROFILE */
 
 document.getElementById("saveProfile")
   .addEventListener("click", () => {
@@ -519,7 +664,22 @@ document.getElementById("saveProfile")
     }
   });
 
+/* START */
+
 renderProfile();
+
+/* REFRESH IF XP CHANGES IN ANOTHER TAB */
+
+window.addEventListener("storage", event => {
+  if (event.key === XP_KEY) renderXP();
+
+  if (
+    event.key === "vortex_favorites" ||
+    event.key === "vortex_history"
+  ) {
+    renderProfile();
+  }
+});
 </script>
 
 </body>
