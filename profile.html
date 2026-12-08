@@ -37,6 +37,7 @@
   font-weight: bold;
   color: white;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .profile-avatar img {
@@ -82,7 +83,7 @@
   margin-bottom: 25px;
 }
 
-.profile-panel input {
+.profile-panel input:not([type="file"]) {
   width: 100%;
   padding: 13px;
   margin: 10px 0;
@@ -90,6 +91,61 @@
   border: 1px solid #444;
   color: white;
   border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.avatar-upload {
+  margin: 15px 0;
+}
+
+.avatar-upload input {
+  display: none;
+}
+
+.avatar-label {
+  display: inline-block;
+  padding: 12px 18px;
+  background: linear-gradient(90deg,#743cff,#007cff);
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.avatar-label:hover,
+.profile-button:hover {
+  opacity: 0.85;
+}
+
+.avatar-preview {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #090914;
+  border: 2px solid #6545ff;
+  margin-top: 15px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 30px;
+}
+
+.avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove-avatar {
+  display: block;
+  margin-top: 10px;
+  padding: 9px 14px;
+  background: #292033;
+  border: 1px solid #6545ff;
+  border-radius: 7px;
+  color: white;
+  cursor: pointer;
 }
 
 .profile-button {
@@ -136,6 +192,11 @@
   margin-bottom: 25px;
   color: #8d75ff;
   text-decoration: none;
+}
+
+#profileMessage {
+  color: #00d99a;
+  margin-top: 15px;
 }
 </style>
 </head>
@@ -197,9 +258,29 @@
   <input id="playerEmail" type="email"
          placeholder="exemple@email.com">
 
-  <label for="playerAvatar">Lien de ton avatar (facultatif)</label>
-  <input id="playerAvatar" type="url"
-         placeholder="https://...">
+  <div class="avatar-upload">
+
+    <h3>PHOTO DE PROFIL</h3>
+
+    <label class="avatar-label" for="playerAvatar">
+      📷 CHOISIR UNE PHOTO
+    </label>
+
+    <input id="playerAvatar" type="file"
+           accept="image/*">
+
+    <div class="avatar-preview" id="avatarPreview">
+      V
+    </div>
+
+    <button class="remove-avatar" id="removeAvatar"
+            type="button">
+      Supprimer la photo
+    </button>
+
+    <p>Formats image acceptés. Taille maximale : 2 Mo.</p>
+
+  </div>
 
   <button class="profile-button" id="saveProfile">
     ENREGISTRER MON PROFIL
@@ -227,6 +308,7 @@
 
 <script>
 const PROFILE_KEY = "vortex_player_profile";
+const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 
 function getArray(key) {
   try {
@@ -246,6 +328,7 @@ function getProfile() {
 }
 
 let profile = getProfile();
+let selectedAvatar = profile.avatar || "";
 
 if (!profile.created) {
   profile.created = new Date().toLocaleDateString("fr-FR");
@@ -254,10 +337,81 @@ if (!profile.created) {
 const nameInput = document.getElementById("playerName");
 const emailInput = document.getElementById("playerEmail");
 const avatarInput = document.getElementById("playerAvatar");
+const avatarPreview = document.getElementById("avatarPreview");
+const profileMessage = document.getElementById("profileMessage");
 
 nameInput.value = profile.name || "";
 emailInput.value = profile.email || "";
-avatarInput.value = profile.avatar || "";
+
+function showAvatar(container, source, fallback) {
+  container.replaceChildren();
+
+  if (source) {
+    const image = document.createElement("img");
+    image.src = source;
+    image.alt = "Avatar du joueur";
+
+    image.onerror = () => {
+      container.replaceChildren();
+      container.textContent = fallback;
+    };
+
+    container.appendChild(image);
+  } else {
+    container.textContent = fallback;
+  }
+}
+
+function updatePreview() {
+  const name = nameInput.value.trim() || "V";
+  showAvatar(
+    avatarPreview,
+    selectedAvatar,
+    name.charAt(0).toUpperCase()
+  );
+}
+
+avatarInput.addEventListener("change", () => {
+  const file = avatarInput.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    profileMessage.textContent = "Choisis un fichier image valide.";
+    avatarInput.value = "";
+    return;
+  }
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    profileMessage.textContent = "Image trop volumineuse. Maximum : 2 Mo.";
+    avatarInput.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    selectedAvatar = reader.result;
+    updatePreview();
+    profileMessage.textContent = "Photo sélectionnée. Pense à enregistrer.";
+  };
+
+  reader.onerror = () => {
+    profileMessage.textContent = "Impossible de lire cette image.";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("removeAvatar")
+  .addEventListener("click", () => {
+    selectedAvatar = "";
+    avatarInput.value = "";
+    updatePreview();
+    profileMessage.textContent = "Photo supprimée. Enregistre ton profil.";
+  });
+
+nameInput.addEventListener("input", updatePreview);
 
 function renderProfile() {
   const name = profile.name || "PLAYER";
@@ -265,24 +419,17 @@ function renderProfile() {
 
   document.getElementById("displayName").textContent = name;
   document.getElementById("displayEmail").textContent = email;
+
   document.getElementById("createdDate").textContent =
     "Membre depuis le " + profile.created;
 
-  const avatar = document.getElementById("avatar");
+  showAvatar(
+    document.getElementById("avatar"),
+    profile.avatar,
+    name.charAt(0).toUpperCase()
+  );
 
-  avatar.replaceChildren();
-
-  if (profile.avatar) {
-    const image = document.createElement("img");
-    image.src = profile.avatar;
-    image.alt = "Avatar du joueur";
-    image.onerror = () => {
-      avatar.textContent = name.charAt(0).toUpperCase();
-    };
-    avatar.appendChild(image);
-  } else {
-    avatar.textContent = name.charAt(0).toUpperCase();
-  }
+  updatePreview();
 
   const favorites = getArray("vortex_favorites");
   const history = getArray("vortex_history");
@@ -335,33 +482,41 @@ document.getElementById("saveProfile")
 
     const name = nameInput.value.trim();
     const email = emailInput.value.trim();
-    const avatar = avatarInput.value.trim();
 
     if (!name) {
-      document.getElementById("profileMessage").textContent =
-        "Entre un nom de joueur.";
+      profileMessage.textContent = "Entre un nom de joueur.";
       return;
     }
 
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      document.getElementById("profileMessage").textContent =
-        "Vérifie ton adresse e-mail.";
+      profileMessage.textContent = "Vérifie ton adresse e-mail.";
       return;
     }
 
-    profile = {
+    const newProfile = {
       name,
       email,
-      avatar,
-      created: profile.created || new Date().toLocaleDateString("fr-FR")
+      avatar: selectedAvatar,
+      created: profile.created
     };
 
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    try {
+      localStorage.setItem(
+        PROFILE_KEY,
+        JSON.stringify(newProfile)
+      );
 
-    document.getElementById("profileMessage").textContent =
-      "Profil enregistré avec succès !";
+      profile = newProfile;
 
-    renderProfile();
+      profileMessage.textContent =
+        "Profil enregistré avec succès !";
+
+      renderProfile();
+
+    } catch (error) {
+      profileMessage.textContent =
+        "Stockage insuffisant. Essaie une image plus petite.";
+    }
   });
 
 renderProfile();
