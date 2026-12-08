@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CLASSEMENT MONDIAL | VORTEX GAMING</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.ranking-page {
+  max-width: 1100px;
+  margin: 50px auto;
+  padding: 20px;
+}
+
+.ranking-header {
+  text-align: center;
+  padding: 35px 15px;
+}
+
+.ranking-header h1 {
+  font-size: 38px;
+  background: linear-gradient(90deg,#a98aff,#00c8ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.ranking-header p {
+  color: #aaa;
+}
+
+.ranking-podium {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  align-items: end;
+  margin: 35px 0;
+}
+
+.podium-card {
+  background: linear-gradient(145deg,#17102c,#101d42);
+  border: 1px solid #6545ff;
+  border-radius: 16px;
+  padding: 25px 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.podium-card.first {
+  min-height: 190px;
+  border-color: #ffd700;
+}
+
+.podium-card.second {
+  min-height: 155px;
+  border-color: #c0c0c0;
+}
+
+.podium-card.third {
+  min-height: 135px;
+  border-color: #cd7f32;
+}
+
+.podium-medal {
+  font-size: 38px;
+}
+
+.podium-name {
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+.podium-xp {
+  color: #a98aff;
+  font-weight: bold;
+}
+
+.ranking-panel {
+  background: #151525;
+  border: 1px solid #29294a;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.ranking-panel h2 {
+  margin-top: 0;
+}
+
+.ranking-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ranking-table th,
+.ranking-table td {
+  padding: 16px 10px;
+  text-align: left;
+  border-bottom: 1px solid #29294a;
+}
+
+.ranking-table th {
+  color: #a98aff;
+}
+
+.ranking-table tr:hover {
+  background: #211b38;
+}
+
+.player-level {
+  color: #00c8ff;
+}
+
+.ranking-actions {
+  text-align: center;
+  margin: 25px 0;
+}
+
+.ranking-button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg,#743cff,#007cff);
+  color: white;
+  cursor: pointer;
+}
+
+.ranking-message {
+  text-align: center;
+  color: #aaa;
+  padding: 25px;
+}
+
+.back-home {
+  color: #a98aff;
+  text-decoration: none;
+}
+
+@media(max-width:600px) {
+  .ranking-header h1 {
+    font-size: 27px;
+  }
+
+  .ranking-podium {
+    gap: 7px;
+  }
+
+  .podium-card {
+    padding: 15px 5px;
+    font-size: 12px;
+  }
+
+  .ranking-table th,
+  .ranking-table td {
+    padding: 12px 5px;
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <a class="logo" href="index.html">
+    VORTEX <span>GAMING</span>
+  </a>
+  <span class="tagline">GLOBAL RANKING</span>
+</header>
+
+<main class="ranking-page">
+
+<a class="back-home" href="index.html">← Retour à l'accueil</a>
+
+<section class="ranking-header">
+  <p class="eyebrow">GAMEVERSE COMPETITION</p>
+  <h1>🏆 CLASSEMENT MONDIAL</h1>
+  <p>Découvre les meilleurs joueurs de VORTEX GAMING.</p>
+</section>
+
+<section class="ranking-podium" id="podium">
+  <div class="ranking-message">Chargement du classement...</div>
+</section>
+
+<section class="ranking-panel">
+  <h2>🌍 CLASSEMENT GÉNÉRAL</h2>
+
+  <div style="overflow-x:auto">
+    <table class="ranking-table">
+      <thead>
+        <tr>
+          <th>Rang</th>
+          <th>Joueur</th>
+          <th>Niveau</th>
+          <th>XP</th>
+        </tr>
+      </thead>
+
+      <tbody id="rankingList">
+        <tr>
+          <td colspan="4">Chargement...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="ranking-actions">
+  <button class="ranking-button" id="refreshRanking">
+    ↻ Actualiser le classement
+  </button>
+</div>
+
+<p class="ranking-message" id="rankingMessage"></p>
+
+</main>
+
+<script>
+const API_URL =
+  "https://vortex-gaming-api.blazedeamon8.workers.dev/";
+
+const rankingList = document.getElementById("rankingList");
+const podium = document.getElementById("podium");
+const rankingMessage = document.getElementById("rankingMessage");
+
+function getLevel(xp) {
+  return Math.floor(Math.max(0, Number(xp) || 0) / 100) + 1;
+}
+
+function createPodiumCard(player, position) {
+  const medals = ["🥇", "🥈", "🥉"];
+  const classes = ["first", "second", "third"];
+
+  const card = document.createElement("div");
+  card.className = "podium-card " + classes[position];
+
+  const medal = document.createElement("div");
+  medal.className = "podium-medal";
+  medal.textContent = medals[position];
+
+  const name = document.createElement("div");
+  name.className = "podium-name";
+  name.textContent = player.username;
+
+  const level = document.createElement("p");
+  level.textContent = "Niveau " + getLevel(player.xp);
+
+  const xp = document.createElement("div");
+  xp.className = "podium-xp";
+  xp.textContent = Number(player.xp).toLocaleString("fr-FR") + " XP";
+
+  card.append(medal, name, level, xp);
+
+  return card;
+}
+
+function renderRanking(players) {
+  podium.replaceChildren();
+  rankingList.replaceChildren();
+
+  if (!players.length) {
+    podium.innerHTML =
+      '<p class="ranking-message">Aucun joueur enregistré pour le moment.</p>';
+
+    rankingList.innerHTML =
+      '<tr><td colspan="4">Le classement est encore vide.</td></tr>';
+
+    return;
+  }
+
+  const topThree = [
+    { player: players[1], position: 1 },
+    { player: players[0], position: 0 },
+    { player: players[2], position: 2 }
+  ];
+
+  topThree.forEach(item => {
+    if (item.player) {
+      podium.appendChild(
+        createPodiumCard(item.player, item.position)
+      );
+    }
+  });
+
+  players.forEach((player, index) => {
+    const row = document.createElement("tr");
+
+    const rank = document.createElement("td");
+    rank.textContent = "#" + (index + 1);
+
+    const username = document.createElement("td");
+    username.textContent = player.username;
+
+    const level = document.createElement("td");
+    level.className = "player-level";
+    level.textContent = "Niveau " + getLevel(player.xp);
+
+    const xp = document.createElement("td");
+    xp.textContent =
+      Number(player.xp).toLocaleString("fr-FR") + " XP";
+
+    row.append(rank, username, level, xp);
+    rankingList.appendChild(row);
+  });
+}
+
+async function loadRanking() {
+  rankingMessage.textContent = "Chargement du classement...";
+
+  try {
+    const response = await fetch(API_URL + "ranking");
+
+    if (!response.ok) {
+      throw new Error("Erreur serveur : " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.ranking)) {
+      throw new Error("Réponse invalide");
+    }
+
+    renderRanking(data.ranking);
+
+    rankingMessage.textContent =
+      "Classement actualisé avec succès.";
+
+  } catch (error) {
+    console.error(error);
+
+    rankingMessage.textContent =
+      "Impossible de charger le classement. Réessaie plus tard.";
+  }
+}
+
+document.getElementById("refreshRanking")
+  .addEventListener("click", loadRanking);
+
+loadRanking();
+</script>
+
+</body>
+</html>
