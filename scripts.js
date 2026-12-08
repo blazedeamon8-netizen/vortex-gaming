@@ -1,6 +1,6 @@
 /* =========================================
    VORTEX GAMING - GAMEVERSE SYSTEM
-   VERSION 2.0
+   VERSION 3.0 - XP SYSTEM
 ========================================= */
 
 const API_URL = "https://vortex-gaming-api.blazedeamon8.workers.dev/";
@@ -33,6 +33,151 @@ function readStorage(key) {
 
 let favorites = readStorage("vortex_favorites");
 let history = readStorage("vortex_history");
+
+/* =========================================
+   VORTEX XP SYSTEM
+========================================= */
+
+const XP_KEY = "vortex_player_xp";
+
+function getXPData() {
+  try {
+    const data = JSON.parse(localStorage.getItem(XP_KEY));
+
+    return {
+      xp: Math.max(0, Number(data?.xp) || 0),
+      claimedViews: Array.isArray(data?.claimedViews)
+        ? data.claimedViews : [],
+      claimedFavorites: Array.isArray(data?.claimedFavorites)
+        ? data.claimedFavorites : []
+    };
+  } catch {
+    return {
+      xp: 0,
+      claimedViews: [],
+      claimedFavorites: []
+    };
+  }
+}
+
+let xpData = getXPData();
+
+function getPlayerLevel() {
+  return Math.floor(xpData.xp / 100) + 1;
+}
+
+function getLevelProgress() {
+  return xpData.xp % 100;
+}
+
+function saveXP() {
+  try {
+    localStorage.setItem(XP_KEY, JSON.stringify(xpData));
+  } catch (error) {
+    console.error("Impossible de sauvegarder les XP.");
+  }
+
+  updateXPDisplay();
+}
+
+function updateXPDisplay() {
+  const level = getPlayerLevel();
+  const progress = getLevelProgress();
+
+  let levelElement = document.getElementById("menuPlayerLevel");
+
+  if (!levelElement && menu) {
+    levelElement = document.createElement("p");
+    levelElement.id = "menuPlayerLevel";
+    levelElement.className = "vortex-player-level";
+
+    const stats = document.getElementById("menuPlayerStats");
+
+    if (stats) {
+      stats.insertAdjacentElement("afterend", levelElement);
+    }
+  }
+
+  if (levelElement) {
+    levelElement.textContent =
+      "🏆 Niveau " + level + " • " + xpData.xp + " XP";
+  }
+}
+
+function showXPNotification(amount, reason) {
+  let notification = document.getElementById("vortexXPNotification");
+
+  if (!notification) {
+    notification = document.createElement("div");
+    notification.id = "vortexXPNotification";
+
+    Object.assign(notification.style, {
+      position: "fixed",
+      bottom: "25px",
+      right: "20px",
+      zIndex: "99999",
+      background: "linear-gradient(120deg,#713cff,#007cff)",
+      color: "white",
+      padding: "15px 22px",
+      borderRadius: "12px",
+      fontWeight: "bold",
+      boxShadow: "0 5px 25px #0008",
+      transition: "opacity .3s",
+      opacity: "0"
+    });
+
+    document.body.appendChild(notification);
+  }
+
+  notification.textContent = "+" + amount + " XP • " + reason;
+  notification.style.opacity = "1";
+
+  clearTimeout(notification.timer);
+
+  notification.timer = setTimeout(() => {
+    notification.style.opacity = "0";
+  }, 2500);
+}
+
+function grantXP(amount, reason) {
+  const previousLevel = getPlayerLevel();
+
+  xpData.xp += amount;
+
+  saveXP();
+
+  const newLevel = getPlayerLevel();
+
+  showXPNotification(amount, reason);
+
+  if (newLevel > previousLevel) {
+    setTimeout(() => {
+      alert("🏆 FÉLICITATIONS ! Tu passes au niveau " + newLevel + " !");
+    }, 500);
+  }
+}
+
+function awardGameView(game) {
+  const id = String(game.id);
+
+  if (xpData.claimedViews.includes(id)) return;
+
+  xpData.claimedViews.push(id);
+
+  grantXP(5, "Jeu découvert");
+}
+
+function awardFavorite(game) {
+  const id = String(game.id);
+
+  if (xpData.claimedFavorites.includes(id)) return;
+
+  xpData.claimedFavorites.push(id);
+
+  grantXP(10, "Nouveau favori");
+}
+
+updateXPDisplay();
 
 /* MENU */
 
@@ -171,6 +316,8 @@ function toggleFavorite(game, button) {
       name: game.name,
       image: game.background_image
     });
+
+    awardFavorite(game);
   }
 
   saveFavorites();
@@ -197,6 +344,8 @@ function addToHistory(game) {
   history = history.slice(0, 100);
 
   localStorage.setItem("vortex_history", JSON.stringify(history));
+
+  awardGameView(game);
 }
 
 /* GAME DETAILS */
@@ -206,6 +355,7 @@ async function showGameDetails(game) {
 
   const modal = document.createElement("div");
   modal.className = "game-modal";
+
   modal.innerHTML = `
     <div class="game-modal-content">
       <button class="modal-close" aria-label="Fermer">✕</button>
