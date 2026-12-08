@@ -1,11 +1,14 @@
 /* =========================================
    VORTEX GAMING - GAMEVERSE SYSTEM
-   VERSION 3.0 - XP SYSTEM
+   VERSION 4.0
+   PLAYER + XP + CLOUD DATABASE
 ========================================= */
 
 const API_URL = "https://vortex-gaming-api.blazedeamon8.workers.dev/";
 
-/* ELEMENTS */
+/* =========================================
+   ELEMENTS
+========================================= */
 
 const menuBtn = document.getElementById("vortexMenuBtn");
 const menu = document.getElementById("vortexMenu");
@@ -20,7 +23,9 @@ const loadMoreBtn = document.getElementById("load-more");
 const countElement = document.getElementById("game-count");
 const messageElement = document.getElementById("message");
 
-/* STORAGE */
+/* =========================================
+   STORAGE
+========================================= */
 
 function readStorage(key) {
   try {
@@ -35,7 +40,103 @@ let favorites = readStorage("vortex_favorites");
 let history = readStorage("vortex_history");
 
 /* =========================================
-   VORTEX XP SYSTEM
+   PLAYER IDENTITY
+========================================= */
+
+const PLAYER_TOKEN_KEY = "vortex_player_token";
+
+function getPlayerToken() {
+  let token = localStorage.getItem(PLAYER_TOKEN_KEY);
+
+  if (!token) {
+    token = crypto.randomUUID().replace(/-/g, "");
+    localStorage.setItem(PLAYER_TOKEN_KEY, token);
+  }
+
+  return token;
+}
+
+const PLAYER_TOKEN = getPlayerToken();
+
+let currentPlayer = null;
+
+function getLocalProfile() {
+  try {
+    return JSON.parse(localStorage.getItem("vortex_profile")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function getPlayerUsername() {
+  const profile = getLocalProfile();
+
+  const savedName =
+    profile.username ||
+    profile.name ||
+    profile.pseudo ||
+    "";
+
+  const validName = String(savedName).trim();
+
+  if (/^[a-zA-Z0-9_-]{3,20}$/.test(validName)) {
+    return validName;
+  }
+
+  return "Joueur" + PLAYER_TOKEN.slice(0, 6);
+}
+
+async function playerAPI(data) {
+  const response = await fetch(API_URL + "player", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      ...data,
+      token: PLAYER_TOKEN
+    })
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Erreur du serveur");
+  }
+
+  return result;
+}
+
+/* =========================================
+   PLAYER SYNCHRONIZATION
+========================================= */
+
+async function syncPlayer() {
+  try {
+    const profile = getLocalProfile();
+
+    const result = await playerAPI({
+      username: getPlayerUsername(),
+      bio: String(profile.bio || "").slice(0, 300)
+    });
+
+    if (result.success && result.player) {
+      currentPlayer = result.player;
+
+      xpData.xp = Number(currentPlayer.xp) || 0;
+
+      saveXP();
+
+      console.log("VORTEX PLAYER :", currentPlayer);
+    }
+
+  } catch (error) {
+    console.error("Synchronisation du joueur :", error);
+  }
+}
+
+/* =========================================
+   XP SYSTEM
 ========================================= */
 
 const XP_KEY = "vortex_player_xp";
@@ -51,6 +152,7 @@ function getXPData() {
       claimedFavorites: Array.isArray(data?.claimedFavorites)
         ? data.claimedFavorites : []
     };
+
   } catch {
     return {
       xp: 0,
@@ -74,7 +176,7 @@ function saveXP() {
   try {
     localStorage.setItem(XP_KEY, JSON.stringify(xpData));
   } catch (error) {
-    console.error("Impossible de sauvegarder les XP.");
+    console.error("Sauvegarde XP impossible.");
   }
 
   updateXPDisplay();
@@ -82,12 +184,12 @@ function saveXP() {
 
 function updateXPDisplay() {
   const level = getPlayerLevel();
-  const progress = getLevelProgress();
 
   let levelElement = document.getElementById("menuPlayerLevel");
 
   if (!levelElement && menu) {
     levelElement = document.createElement("p");
+
     levelElement.id = "menuPlayerLevel";
     levelElement.className = "vortex-player-level";
 
@@ -95,6 +197,8 @@ function updateXPDisplay() {
 
     if (stats) {
       stats.insertAdjacentElement("afterend", levelElement);
+    } else {
+      menu.appendChild(levelElement);
     }
   }
 
@@ -109,6 +213,7 @@ function showXPNotification(amount, reason) {
 
   if (!notification) {
     notification = document.createElement("div");
+
     notification.id = "vortexXPNotification";
 
     Object.assign(notification.style, {
@@ -139,59 +244,101 @@ function showXPNotification(amount, reason) {
   }, 2500);
 }
 
-function grantXP(amount, reason) {
+function updatePlayerXP(player) {
+  if (!player) return;
+
   const previousLevel = getPlayerLevel();
 
-  xpData.xp += amount;
+  currentPlayer = player;
+
+  xpData.xp = Math.max(0, Number(player.xp) || 0);
 
   saveXP();
 
   const newLevel = getPlayerLevel();
 
-  showXPNotification(amount, reason);
-
   if (newLevel > previousLevel) {
     setTimeout(() => {
-      alert("🏆 FÉLICITATIONS ! Tu passes au niveau " + newLevel + " !");
+      alert(
+        "🏆 FÉLICITATIONS ! Tu passes au niveau " +
+        newLevel + " !"
+      );
     }, 500);
   }
 }
 
+/* =========================================
+   SERVER XP REWARDS
+========================================= */
+
+async function claimXP(game, action) {
+  try {
+    const response = await fetch(API_URL + "claim", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        token: PLAYER_TOKEN,
+        game_id: String(game.id),
+        action: action
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Récompense impossible");
+    }
+
+    if (result.already_claimed) {
+      console.log("XP déjà obtenu pour ce jeu.");
+      return;
+    }
+
+    if (result.success && result.player) {
+      updatePlayerXP(result.player);
+
+      showXPNotification(
+        result.points,
+        action === "view" ? "Jeu découvert" : "Nouveau favori"
+      );
+    }
+
+  } catch (error) {
+    console.error("VORTEX XP :", error);
+  }
+}
+
 function awardGameView(game) {
-  const id = String(game.id);
-
-  if (xpData.claimedViews.includes(id)) return;
-
-  xpData.claimedViews.push(id);
-
-  grantXP(5, "Jeu découvert");
+  claimXP(game, "view");
 }
 
 function awardFavorite(game) {
-  const id = String(game.id);
-
-  if (xpData.claimedFavorites.includes(id)) return;
-
-  xpData.claimedFavorites.push(id);
-
-  grantXP(10, "Nouveau favori");
+  claimXP(game, "favorite");
 }
 
 updateXPDisplay();
 
-/* MENU */
+/* =========================================
+   MENU
+========================================= */
 
 function openMenu() {
   menu?.classList.add("active");
   overlay?.classList.add("active");
+
   document.body.classList.add("menu-open");
+
   menuBtn?.setAttribute("aria-expanded", "true");
 }
 
 function closeMenu() {
   menu?.classList.remove("active");
   overlay?.classList.remove("active");
+
   document.body.classList.remove("menu-open");
+
   menuBtn?.setAttribute("aria-expanded", "false");
 }
 
@@ -207,7 +354,9 @@ menu?.querySelectorAll("a").forEach(link => {
   link.addEventListener("click", closeMenu);
 });
 
-/* CATALOGUE */
+/* =========================================
+   CATALOGUE
+========================================= */
 
 let currentPage = 1;
 let currentSearch = "";
@@ -219,7 +368,7 @@ let requestNumber = 0;
 const PAGE_SIZE = 20;
 
 async function fetchGames(reset = false) {
-  if (loading) return;
+  if (!gamesContainer || loading) return;
 
   loading = true;
 
@@ -231,6 +380,7 @@ async function fetchGames(reset = false) {
   }
 
   if (messageElement) messageElement.textContent = "";
+
   if (loadMoreBtn) loadMoreBtn.hidden = true;
 
   try {
@@ -297,20 +447,30 @@ async function fetchGames(reset = false) {
   }
 }
 
-/* FAVORITES */
+/* =========================================
+   FAVORITES
+========================================= */
 
 function isFavorite(id) {
-  return favorites.some(game => game.id === id);
+  return favorites.some(game => String(game.id) === String(id));
 }
 
 function saveFavorites() {
-  localStorage.setItem("vortex_favorites", JSON.stringify(favorites));
+  localStorage.setItem(
+    "vortex_favorites",
+    JSON.stringify(favorites)
+  );
 }
 
 function toggleFavorite(game, button) {
   if (isFavorite(game.id)) {
-    favorites = favorites.filter(item => item.id !== game.id);
+
+    favorites = favorites.filter(
+      item => String(item.id) !== String(game.id)
+    );
+
   } else {
+
     favorites.unshift({
       id: game.id,
       name: game.name,
@@ -329,10 +489,14 @@ function toggleFavorite(game, button) {
   }
 }
 
-/* HISTORY */
+/* =========================================
+   HISTORY
+========================================= */
 
 function addToHistory(game) {
-  history = history.filter(item => item.id !== game.id);
+  history = history.filter(
+    item => String(item.id) !== String(game.id)
+  );
 
   history.unshift({
     id: game.id,
@@ -343,17 +507,23 @@ function addToHistory(game) {
 
   history = history.slice(0, 100);
 
-  localStorage.setItem("vortex_history", JSON.stringify(history));
+  localStorage.setItem(
+    "vortex_history",
+    JSON.stringify(history)
+  );
 
   awardGameView(game);
 }
 
-/* GAME DETAILS */
+/* =========================================
+   GAME DETAILS
+========================================= */
 
 async function showGameDetails(game) {
   addToHistory(game);
 
   const modal = document.createElement("div");
+
   modal.className = "game-modal";
 
   modal.innerHTML = `
@@ -389,8 +559,10 @@ async function showGameDetails(game) {
 
     if (response.ok) {
       const data = await response.json();
+
       if (data.id) details = data;
     }
+
   } catch (error) {
     console.warn("Détails supplémentaires indisponibles.");
   }
@@ -407,7 +579,8 @@ async function showGameDetails(game) {
     .filter(Boolean)
     .join(", ");
 
-  const description = details.description_raw ||
+  const description =
+    details.description_raw ||
     details.description ||
     "Aucune description disponible.";
 
@@ -418,7 +591,7 @@ async function showGameDetails(game) {
 
     <img
       class="modal-cover"
-      src="${escapeHTML(details.background_image || "")}"
+      src="${safeURL(details.background_image || "")}"
       alt="${escapeHTML(details.name || "Jeu vidéo")}"
     >
 
@@ -433,11 +606,13 @@ async function showGameDetails(game) {
         <span>📅 ${escapeHTML(details.released || "Inconnue")}</span>
       </div>
 
-      <p><strong>Genres :</strong>
+      <p>
+        <strong>Genres :</strong>
         ${escapeHTML(genres || "Non renseignés")}
       </p>
 
-      <p><strong>Plateformes :</strong>
+      <p>
+        <strong>Plateformes :</strong>
         ${escapeHTML(platforms || "Non renseignées")}
       </p>
 
@@ -454,11 +629,12 @@ async function showGameDetails(game) {
       </button>
 
       ${website !== "#" ? `
-        <a class="modal-website"
-           href="${website}"
-           target="_blank"
-           rel="noopener noreferrer">
-           Site officiel ↗
+        <a
+          class="modal-website"
+          href="${website}"
+          target="_blank"
+          rel="noopener noreferrer">
+          Site officiel ↗
         </a>
       ` : ""}
 
@@ -467,16 +643,21 @@ async function showGameDetails(game) {
 
   modal.querySelector(".modal-close").addEventListener("click", close);
 
-  modal.querySelector(".modal-favorite").addEventListener("click", event => {
-    toggleFavorite(game, event.currentTarget);
+  modal.querySelector(".modal-favorite").addEventListener(
+    "click",
+    event => {
+      toggleFavorite(game, event.currentTarget);
 
-    event.currentTarget.textContent = isFavorite(game.id)
-      ? "♥ Retirer des favoris"
-      : "♡ Ajouter aux favoris";
-  });
+      event.currentTarget.textContent = isFavorite(game.id)
+        ? "♥ Retirer des favoris"
+        : "♡ Ajouter aux favoris";
+    }
+  );
 }
 
-/* SECURITY */
+/* =========================================
+   SECURITY
+========================================= */
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -490,7 +671,9 @@ function escapeHTML(value) {
 
 function stripHTML(value) {
   const element = document.createElement("div");
+
   element.innerHTML = escapeHTML(value);
+
   return element.textContent;
 }
 
@@ -498,22 +681,33 @@ function safeURL(value) {
   try {
     const url = new URL(value);
 
-    if (url.protocol === "https:" || url.protocol === "http:") {
+    if (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    ) {
       return escapeHTML(url.href);
     }
+
   } catch {}
 
   return "#";
 }
 
-/* GAME CARDS */
+/* =========================================
+   GAME CARDS
+========================================= */
 
 function createGameCard(game) {
   const card = document.createElement("article");
+
   card.className = "game-card";
 
   const image = document.createElement("img");
-  image.src = game.background_image || "";
+
+  image.src = safeURL(game.background_image || "") === "#"
+    ? ""
+    : safeURL(game.background_image);
+
   image.alt = game.name || "Jeu vidéo";
   image.loading = "lazy";
 
@@ -522,6 +716,7 @@ function createGameCard(game) {
   };
 
   const title = document.createElement("h3");
+
   title.textContent = game.name || "Jeu sans nom";
 
   const information = document.createElement("p");
@@ -531,6 +726,7 @@ function createGameCard(game) {
     " | " + (game.released || "Date inconnue");
 
   const favoriteBtn = document.createElement("button");
+
   favoriteBtn.className = "favorite-button";
 
   favoriteBtn.textContent = isFavorite(game.id)
@@ -542,6 +738,7 @@ function createGameCard(game) {
   });
 
   const detailsBtn = document.createElement("button");
+
   detailsBtn.className = "details-button";
   detailsBtn.textContent = "Voir le jeu";
 
@@ -549,12 +746,20 @@ function createGameCard(game) {
     showGameDetails(game);
   });
 
-  card.append(image, title, information, favoriteBtn, detailsBtn);
+  card.append(
+    image,
+    title,
+    information,
+    favoriteBtn,
+    detailsBtn
+  );
 
   return card;
 }
 
-/* GENRES */
+/* =========================================
+   GENRES
+========================================= */
 
 async function loadGenres() {
   if (!genreSelect) return;
@@ -568,8 +773,10 @@ async function loadGenres() {
 
     (data.results || []).forEach(genre => {
       const option = document.createElement("option");
+
       option.value = genre.slug;
       option.textContent = genre.name;
+
       genreSelect.appendChild(option);
     });
 
@@ -578,7 +785,9 @@ async function loadGenres() {
   }
 }
 
-/* SEARCH */
+/* =========================================
+   SEARCH
+========================================= */
 
 let searchTimer;
 
@@ -587,19 +796,24 @@ searchInput?.addEventListener("input", () => {
 
   searchTimer = setTimeout(() => {
     currentSearch = searchInput.value.trim();
+
     fetchGames(true);
   }, 450);
 });
 
-/* FILTERS */
+/* =========================================
+   FILTERS
+========================================= */
 
 genreSelect?.addEventListener("change", () => {
   currentGenre = genreSelect.value;
+
   fetchGames(true);
 });
 
 sortSelect?.addEventListener("change", () => {
   currentSort = sortSelect.value;
+
   fetchGames(true);
 });
 
@@ -607,7 +821,20 @@ loadMoreBtn?.addEventListener("click", () => {
   fetchGames(false);
 });
 
-/* START */
+/* =========================================
+   START VORTEX GAMING
+========================================= */
 
-loadGenres();
-fetchGames(true);
+async function startVortex() {
+  await syncPlayer();
+
+  updateXPDisplay();
+
+  loadGenres();
+
+  if (gamesContainer) {
+    fetchGames(true);
+  }
+}
+
+startVortex();
